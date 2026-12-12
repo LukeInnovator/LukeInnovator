@@ -10,27 +10,27 @@ How it is built:
 - Look: stickman ink on paper. The SVG symbols are `#man`, `#fight`, `#cheer`, `#roo` (stick kangaroo), `#hat`, `#helmet` and `#plane`.
 - Europe map: hand-built polygons in the `C` object, projected by `P(lon,lat)`. Camera keyframes in `KEYS` animate the SVG viewBox.
 - Map kangaroos (`MR`) and the arrow are driven per frame.
-- PROBLEM/SOLUTION tag pill: `#tag`.
+- `#tag` (a PROBLEM/SOLUTION pill) is switched off: every beat in `BEATS` has `null` for its tag.
 - Captions: `#cap` shows 3-word chunks with the active word highlighted. Their timing is estimated evenly across each beat's duration in `CHUNKS`.
 - Sound effects are synthesized with WebAudio in `SFX` and scheduled in `Q` as `[time, name]`.
 
-## Script (voiceover, 130 words)
+## Script (voiceover, 137 words)
 
 | # | Time | Voiceover |
 |---|------|-----------|
-| 1 | 0:00–0:03 | Austria. 9.2 million people. |
-| 2 | 0:03–0:08 | Problem: 46 million kangaroos can't tell Austria from Australia. They book the wrong flight. |
-| 3 | 0:08–0:12 | Solution: every Austrian fights five kangaroos. |
-| 4 | 0:12–0:16 | Problem: Austria wins. The kangaroos flee into Switzerland. |
-| 5 | 0:16–0:20 | Solution: 9 million Swiss lock themselves in Alpine bunkers. |
-| 6 | 0:20–0:25 | Problem: the kangaroos kick open the Swiss National Bank. Billions in gold. |
-| 7 | 0:25–0:29 | Solution: they spend it on free healthcare for all of Europe. |
-| 8 | 0:29–0:33 | Problem: every zoo kangaroo in Europe breaks out to join them. |
-| 9 | 0:33–0:37 | Solution: Switzerland is renamed New Outback. The army marches north. |
-| 10 | 0:37–0:42 | Problem: the road to Denmark runs through Germany. 84 million Germans prepare for war. |
-| 11 | 0:42–0:48 | Solution: the kangaroos offer peace. One condition: delete der, die and das. |
-| 12 | 0:48–0:52 | Germany agrees on the spot. |
-| 13 | 0:52–0:55 | Problem: the news reaches Australia. The next 46 million kangaroos book a flight to… |
+| 1 | 0:00–0:03 | Austria. 9.2 million people. Not for long. |
+| 2 | 0:03–0:08 | Because 46 million kangaroos can't tell Austria from Australia. |
+| 3 | 0:08–0:12 | That's five kangaroos for every Austrian. Everyone grabs boxing gloves. |
+| 4 | 0:12–0:16 | And Austria actually wins. The kangaroos hop straight into Switzerland. |
+| 5 | 0:16–0:20 | The Swiss do what they do best: 9 million vanish into Alpine bunkers. |
+| 6 | 0:20–0:25 | Which leaves the Swiss National Bank wide open. One kick. Billions in gold. |
+| 7 | 0:25–0:29 | Weirdly, they spend it on free healthcare for all of Europe. |
+| 8 | 0:29–0:33 | Word spreads. Every zoo kangaroo in Europe breaks out. |
+| 9 | 0:33–0:37 | Switzerland is now New Outback, and its army is marching north. |
+| 10 | 0:37–0:42 | Except the road to Denmark runs through Germany. 84 million Germans get ready. |
+| 11 | 0:42–0:48 | So the kangaroos offer a deal. One condition: delete der, die and das. |
+| 12 | 0:48–0:52 | Germany signs on the spot. |
+| 13 | 0:52–0:55 | Then the news reaches Australia. The next 46 million book a flight to… |
 
 The last line cuts off mid-word and hard-cuts to frame 1, so the Short loops seamlessly.
 
@@ -46,7 +46,7 @@ Watch them and match the following. Note them down before editing.
 - **Hooks:** what happens in the first 1–2 seconds to stop the scroll, and the pattern interrupts through the video.
 - **Captions:** font, colour, outline, position, word-by-word animation.
 
-Keep the stickman characters unless the references clearly use another character style; the owner asked for stickman visuals. Keep the 13 beats, the PROBLEM/SOLUTION rhythm and the loop ending.
+Keep the stickman characters unless the references clearly use another character style; the owner asked for stickman visuals. Keep the 13 beats and the loop ending. Never label beats as problem or solution, on screen or in the voiceover: the beats chain with varied connectors so viewers don't spot the storytelling formula.
 
 ## Job 2: voiceover
 
