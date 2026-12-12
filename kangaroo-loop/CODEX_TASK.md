@@ -14,12 +14,12 @@ How it is built:
 - Captions: `#cap` shows 3-word chunks with the active word highlighted. Their timing is estimated evenly across each beat's duration in `CHUNKS`.
 - Sound effects are synthesized with WebAudio in `SFX` and scheduled in `Q` as `[time, name]`.
 
-## Script (voiceover, 137 words)
+## Script (voiceover, 142 words)
 
 | # | Time | Voiceover |
 |---|------|-----------|
-| 1 | 0:00–0:03 | Austria. 9.2 million people. Not for long. |
-| 2 | 0:03–0:08 | Because 46 million kangaroos can't tell Austria from Australia. |
+| 1 | 0:00–0:04 | Austria. Mountains, Mozart, 9 million chill people… and no idea what's coming. |
+| 2 | 0:04–0:08 | Because 46 million kangaroos can't tell Austria from Australia. |
 | 3 | 0:08–0:12 | That's five kangaroos for every Austrian. Everyone grabs boxing gloves. |
 | 4 | 0:12–0:16 | And Austria actually wins. The kangaroos hop straight into Switzerland. |
 | 5 | 0:16–0:20 | The Swiss do what they do best: 9 million vanish into Alpine bunkers. |

@@ -281,15 +281,15 @@ svg.fig{overflow:visible;color:var(--ink)}
   <div id="vig"></div>
 
   <!-- B1 0-3 -->
-  <div class="sc" data-s="0.15" data-e="3">
+  <div class="sc" data-s="0.15" data-e="4">
     <div class="hl"><div class="rise" style="--d:.05s">AUSTRIA</div>
       <div class="rise num" style="--d:.8s;font-size:16cqw"><span class="inkbox"><span class="cnt" data-v="9.2" data-cs="0.9" data-cd="1.5" data-f="m1">0.0</span>M</span></div>
       <span class="sub rise" style="--d:1s">PEOPLE</span></div>
   </div>
 
   <!-- B2 3-8 -->
-  <div class="sc b2" data-s="3" data-e="8">
-    <div class="hl"><div class="rise num" style="--d:.05s"><span class="cnt" data-v="46000000" data-cs="3.1" data-cd="1.1" data-f="int">0</span></div>
+  <div class="sc b2" data-s="4" data-e="8">
+    <div class="hl"><div class="rise num" style="--d:.05s"><span class="cnt" data-v="46000000" data-cs="4.1" data-cd="1.0" data-f="int">0</span></div>
       <span class="sub rise" style="--d:.2s">KANGAROOS</span></div>
     <div class="laptop pop" style="--d:.1s">
       <div class="screen">
@@ -453,8 +453,8 @@ svg.fig{overflow:visible;color:var(--ink)}
 (()=>{
 const DUR=55;
 const BEATS=[
- [0,3,null,"Austria. 9.2 million people. Not for long."],
- [3,8,null,"Because 46 million kangaroos can't tell Austria from Australia."],
+ [0,4,null,"Austria. Mountains, Mozart, 9 million chill people… and no idea what's coming."],
+ [4,8,null,"Because 46 million kangaroos can't tell Austria from Australia."],
  [8,12,null,"That's five kangaroos for every Austrian. Everyone grabs boxing gloves."],
  [12,16,null,"And Austria actually wins. The kangaroos hop straight into Switzerland."],
  [16,20,null,"The Swiss do what they do best: 9 million vanish into Alpine bunkers."],
@@ -531,7 +531,7 @@ for(let i=0;i<80;i++){
 /* generated bits */
 const planes=$('.planes');
 for(let i=0;i<14;i++){const d=document.createElement('div');d.className='plane';
-  d.style.cssText=`left:${rnd(-5,60)}cqw;top:${rnd(78,100)}cqh;--d:${(2.55+i*.11).toFixed(2)}s`;d.innerHTML='<svg viewBox="0 0 24 24"><use href="#plane"/></svg>';planes.appendChild(d);}
+  d.style.cssText=`left:${rnd(-5,60)}cqw;top:${rnd(78,100)}cqh;--d:${(1.95+i*.07).toFixed(2)}s`;d.innerHTML='<svg viewBox="0 0 24 24"><use href="#plane"/></svg>';planes.appendChild(d);}
 const coins=$('.coins');
 for(let i=0;i<22;i++){const d=document.createElement('div');d.className='coin';d.textContent='€';
   d.style.cssText=`left:${rnd(2,90)}cqw;--d:${(.05+i*.07+rnd(0,.15)).toFixed(2)}s;--dur:${rnd(1.3,1.9).toFixed(2)}s`;coins.appendChild(d);}
@@ -635,11 +635,11 @@ const SFX={
  gavel:()=>{[0,.22].forEach(at=>{tone({f:200,f1:120,dur:.12,peak:.5,at});noise({dur:.04,type:'highpass',f0:2000,peak:.3,at});});},
  cheer:()=>{noise({dur:2.5,type:'bandpass',f0:900,f1:1200,q:.6,a:.2,peak:.5});noise({dur:2.3,type:'bandpass',f0:2500,q:1,a:.3,peak:.2});},
 };
-const Q=[[0.05,'whoosh'],[0.85,'whoosh'],[3.6,'whoosh'],[4.6,'click'],[4.8,'buzz'],[5.55,'jet'],[6.1,'jet'],[8.3,'bell'],[12.6,'rumble'],
+const Q=[[0.05,'whoosh'],[0.85,'whoosh'],[4.05,'whoosh'],[5.6,'click'],[5.8,'buzz'],[6.0,'jet'],[6.5,'jet'],[8.3,'bell'],[12.6,'rumble'],
  [17.25,'clang'],[17.4,'clang'],[17.55,'clang'],[21.1,'thud'],[21.35,'kaching'],[25.2,'coins'],[25.5,'choir'],[29.15,'siren'],[34,'stamp'],
  [37.2,'drum'],[37.8,'drum'],[38.4,'drum'],[39,'drum'],[45.9,'scratch'],[46.6,'gavel'],[48.15,'cheer'],[54.8,'click']];
 for(let k=0;k<15;k++)Q.push([0.9+k*.1,'tick']);
-for(let k=0;k<11;k++)Q.push([3.1+k*.1,'tick']);
+for(let k=0;k<10;k++)Q.push([4.1+k*.1,'tick']);
 for(let k=0;k<14;k++)Q.push([37.2+k*.1,'tick']);
 Q.sort((a,b)=>a[0]-b[0]);
 let qi=0;
