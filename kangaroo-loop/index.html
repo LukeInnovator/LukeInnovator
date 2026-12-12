@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kangaroo Loop – 55s Short (stickman)</title>
+<meta name="claude:search" content="A 55-second vertical stickman animation for a YouTube Short: kangaroos mix up Austria and Australia, then a looping chain of problems and solutions moves across a hand-drawn map of Europe. Click to play, with word-by-word captions, red and green problem and solution tags, and synthesized sound effects. A motion-graphics explainer you can screen-record.">
 <style>
 :root{
   --paper:#f3efe4; --paper2:#fbf9f3; --ink:#17171a; --ink2:#55555c;
@@ -717,7 +718,7 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k===' '){e.preventDefault();toggle();}
   else if(k==='r')play(0);
-  else if(k==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+  else if(k==='f'){try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>say('Fullscreen blocked here'));}catch(_){say('Fullscreen blocked here');}}
   else if(k==='m'){soundOn=!soundOn;say(soundOn?'Sound on':'Sound off');}
   else if(k==='l'){loop=!loop;say(loop?'Loop on':'Loop off');}
   else if(k==='c'){stage.classList.toggle('nocap');say(stage.classList.contains('nocap')?'Captions off':'Captions on');}
