@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kangaroo Loop Part 2 – You Survived Uruguay</title>
+<meta name="claude:search" content="Part 2 of a stickman animation series for YouTube Shorts: after surviving Uruguay, you become one of 50 million kangaroos who mistake Austria for Australia and chain through yodeling avalanches, Swiss bunkers, a gold heist and German bureaucracy. A 63-second vertical motion-graphics explainer with word-by-word captions and synthesized sound effects, ending on a cliffhanger for part three.">
+<style>
+:root{
+  --paper:#f3efe4; --paper2:#fbf9f3; --ink:#17171a; --ink2:#55555c;
+  --amber:#f2a541; --red:#e5484d; --green:#2f9e4f; --land:#e7e1d3;
+  --e-out:cubic-bezier(.16,1,.3,1); --e-back:cubic-bezier(.34,1.56,.64,1); --e-io:cubic-bezier(.65,0,.35,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0c0c0d;overflow:hidden}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink)}
+body.nocursor,body.nocursor *{cursor:none!important}
+#stage{position:absolute;left:50%;top:50%;width:min(100vw,56.25vh);height:min(100vh,177.78vw);
+  transform:translate(-50%,-50%);background:var(--paper);overflow:hidden;container-type:size;cursor:pointer}
+#stage.paused *{animation-play-state:paused!important}
+/* paper grain */
+#grain{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+#vig{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(to bottom,var(--paper) 0,var(--paper) 17cqh,rgba(243,239,228,0) 30cqh,rgba(243,239,228,0) 62cqh,var(--paper) 84cqh),
+             radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 55%,rgba(60,45,20,.18) 100%)}
+
+/* ---------- map ---------- */
+#map{position:absolute;inset:0;width:100%;height:100%;z-index:1;opacity:0;transition:opacity .3s var(--e-out)}
+#stage.map-on #map{opacity:1}
+.c{fill:var(--land);stroke:var(--ink);stroke-linejoin:round;stroke-linecap:round;transition:fill .5s var(--e-out)}
+.lbl{font-weight:800;letter-spacing:.08em;fill:var(--ink2);text-anchor:middle;paint-order:stroke;stroke:var(--paper);stroke-linejoin:round;transition:fill .4s}
+[data-sc="at"] #c-AT{fill:var(--amber)}
+[data-sc="flee"] #c-AT{fill:#9fd3ad}
+[data-sc="flee"] #c-CH{fill:var(--amber);transition-delay:1.1s}
+[data-sc="health"] .c{fill:#9fd3ad;transition:fill .5s var(--e-out) var(--d,0s)}
+[data-sc="zoo"] #c-CH,[data-sc="stamp"] #c-CH,[data-sc="ger"] #c-CH,[data-sc="deal"] #c-CH{fill:var(--amber)}
+[data-sc="ger"] #c-DE{fill:#f3a3a5;animation:dePulse .9s ease-in-out infinite alternate}
+@keyframes dePulse{to{fill:#ea6f72}}
+[data-sc="deal"] #c-DE{fill:#9fd3ad}
+.lbl.renamed{fill:#b06d00}
+#zoos{opacity:0;transition:opacity .3s}
+[data-sc="zoo"] #zoos{opacity:1}
+#zoos circle{fill:none;stroke:var(--red);transform-box:fill-box;transform-origin:center;animation:zoo .7s ease-out infinite}
+@keyframes zoo{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
+#zoos rect{fill:var(--paper2);stroke:var(--ink)}
+#arrow{fill:none;stroke:var(--red);stroke-linecap:round;stroke-dasharray:1 1}
+.mr{color:var(--ink)}
+
+/* ---------- scenes ---------- */
+.sc{position:absolute;inset:0;z-index:3;pointer-events:none}
+.pop,.rise,.fade{opacity:0;transition:opacity .25s ease,transform .25s ease}
+.pop{transform:scale(.85)}
+.rise{transform:translateY(5cqw)}
+.sc.on .pop{opacity:1;transform:none;transition:opacity .5s var(--e-out) var(--d,0s),transform .65s var(--e-back) var(--d,0s)}
+.sc.on .rise{opacity:1;transform:none;transition:opacity .5s var(--e-out) var(--d,0s),transform .55s var(--e-out) var(--d,0s)}
+.sc.on .fade{opacity:1;transition:opacity .5s var(--e-out) var(--d,0s)}
+svg.fig{overflow:visible;color:var(--ink)}
+
+.hl{position:absolute;left:4cqw;right:4cqw;top:12.5cqh;text-align:center;font-weight:900;font-size:13cqw;line-height:.95;letter-spacing:-.03em;color:var(--ink)}
+.hl .sub{display:block;font-size:4.6cqw;font-weight:800;letter-spacing:.2em;color:var(--ink2);margin-top:2cqw}
+.amber{color:var(--amber)} .redt{color:var(--red)} .greent{color:var(--green)}
+.inkbox{display:inline-block;background:var(--ink);color:var(--paper);padding:0 2.4cqw;border-radius:1.6cqw}
+.num{font-variant-numeric:tabular-nums}
+.hl svg{height:.85em;vertical-align:-.08em}
+
+/* tag */
+#tag{position:absolute;z-index:5;left:50%;top:6.2cqh;transform:translateX(-50%) scale(.7);opacity:0;
+  font-weight:900;font-size:4.8cqw;letter-spacing:.2em;color:#fff;padding:1.3cqw 3.4cqw 1.3cqw 3.8cqw;border-radius:99cqw;
+  border:.7cqw solid var(--ink);box-shadow:.8cqw .8cqw 0 var(--ink)}
+#tag.p{background:var(--red)} #tag.s{background:var(--green)}
+#tag.go{animation:tagIn .45s var(--e-back) both}
+@keyframes tagIn{from{opacity:0;transform:translateX(-50%) scale(.6) rotate(-6deg)}to{opacity:1;transform:translateX(-50%) scale(1) rotate(0)}}
+
+/* captions */
+#cap{position:absolute;z-index:5;left:5cqw;right:5cqw;top:71cqh;text-align:center;font-weight:900;font-size:8.2cqw;line-height:1.08;
+  text-transform:uppercase;color:#fff;-webkit-text-stroke:1.5cqw var(--ink);paint-order:stroke fill;letter-spacing:-.01em}
+#cap .w{display:inline-block;margin:0 1.7cqw;opacity:.55;transition:opacity .1s,transform .15s var(--e-back),color .1s}
+#cap .w.said{opacity:1}
+#cap .w.now{color:var(--amber);transform:scale(1.08)}
+#cap .chunk{display:inline-block;animation:capIn .28s var(--e-back) both}
+@keyframes capIn{from{transform:scale(.8) translateY(2cqw);opacity:0}to{transform:none;opacity:1}}
+#stage.nocap #cap{display:none}
+
+#hint{position:absolute;z-index:6;left:0;right:0;bottom:2.5cqh;text-align:center;font-size:3cqw;font-weight:700;color:var(--ink2);
+  letter-spacing:.05em;transition:opacity .8s}
+#hint.gone{opacity:0}
+#toast{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ink);color:var(--paper);
+  font-weight:800;font-size:4cqw;padding:2cqw 4cqw;border-radius:2cqw;opacity:0;transition:opacity .3s}
+#toast.show{opacity:.92}
+
+/* ---------- beat 2 / 13: laptop booking ---------- */
+.laptop{position:absolute;left:21cqw;top:27cqh;width:75cqw}
+.screen{position:relative;background:var(--paper2);border:1cqw solid var(--ink);border-radius:3cqw;padding:3.5cqw 4cqw 4cqw}
+.base{height:3.2cqw;margin:0 -5cqw;background:var(--ink);border-radius:0 0 3cqw 3cqw;clip-path:polygon(0 0,100% 0,96% 100%,4% 100%)}
+.bk-h{display:flex;align-items:center;gap:2cqw;font-weight:900;font-size:4.4cqw;letter-spacing:.12em;margin-bottom:3cqw}
+.bk-h svg{width:5.5cqw;height:5.5cqw;transform:rotate(45deg)}
+.row{display:flex;gap:3cqw;align-items:center;border:.6cqw solid var(--ink);border-radius:2cqw;padding:2cqw 3cqw;font-size:4.6cqw;font-weight:700;margin-bottom:2cqw}
+.row .k{font-size:3cqw;font-weight:900;letter-spacing:.16em;color:var(--ink2);width:10cqw}
+.caret{display:inline-block;width:.5cqw;height:1em;background:var(--ink);vertical-align:-.15em;margin-left:.4cqw;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.list{border:.6cqw solid var(--ink);border-radius:2cqw;overflow:hidden}
+.opt{position:relative;padding:2cqw 3cqw;font-size:4.6cqw;font-weight:800;border-top:.4cqw dashed var(--ink2)}
+.opt:first-child{border-top:none}
+.opt small{display:block;font-size:2.9cqw;font-weight:600;color:var(--ink2);letter-spacing:.03em}
+.err{margin-top:2.4cqw;text-align:center;font-weight:900;font-size:4.2cqw;letter-spacing:.1em;color:#fff;background:var(--red);border-radius:2cqw;padding:1.5cqw;
+  border:.6cqw solid var(--ink);opacity:0;transform:scale(.6) rotate(-4deg);transition:all .2s}
+.b2.on .err{opacity:1;transform:rotate(-3deg);transition:opacity .2s 3.1s,transform .45s var(--e-back) 3.1s}
+.b2.on .o2{animation:pick .15s linear 2.9s both}
+@keyframes pick{to{background:#f9c9ca}}
+.b13.on .o2{animation:hov .2s linear 4.6s both}
+@keyframes hov{to{background:#ece6d6}}
+.cur{position:absolute;left:62%;top:45%;width:7cqw;z-index:2}
+.cur svg{width:100%;display:block;filter:drop-shadow(.4cqw .5cqw 0 rgba(0,0,0,.25))}
+.b2.on .cur{animation:curMove 1.05s var(--e-io) 1.85s both}
+.b2.on .cur svg{animation:click .22s ease 2.95s both}
+.b13.on .cur{animation:curMove 3.2s var(--e-io) 1.6s both}
+.b13.on .cur svg{animation:click .22s ease 5.3s both}
+.bintro .cur{display:none}
+@keyframes curMove{from{transform:translate(18cqw,30cqw)}to{transform:translate(0,0)}}
+@keyframes click{50%{transform:scale(.72)}}
+.typer{position:absolute;left:-1cqw;top:49cqh;width:24cqw}
+.typer svg{width:100%}
+.sc.on .typer svg{animation:hop .45s ease-in-out infinite alternate}
+.plane{position:absolute;width:8cqw;color:var(--ink);opacity:0}
+.sc.on .plane{animation:fly 1.6s cubic-bezier(.45,0,.7,1) var(--d) both}
+@keyframes fly{0%{opacity:0;transform:translate(0,0) rotate(35deg) scale(.5)}12%{opacity:1}100%{opacity:1;transform:translate(42cqw,-80cqh) rotate(35deg) scale(1.1)}}
+
+@keyframes hop{from{transform:translateY(0)}to{transform:translateY(-2.2cqw)}}
+@keyframes bob{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-1.2cqw) rotate(2deg)}}
+@keyframes jump{0%,100%{transform:translateY(0)}50%{transform:translateY(-4cqw)}}
+
+/* ---------- beat 3: duel ---------- */
+.duel-man{position:absolute;left:3cqw;top:31cqh;width:36cqw}
+.duel-man .fig{width:100%;animation:bob .5s ease-in-out infinite alternate}
+.vs{position:absolute;left:39cqw;top:41cqh;width:14cqw;text-align:center;font-weight:900;font-size:9cqw;color:var(--red);transform-origin:center}
+.roos{position:absolute;left:50cqw;top:30cqh;width:48cqw;height:34cqh}
+.roos .r{position:absolute;width:17cqw}
+.roos .r svg{width:100%;animation:hop .4s ease-in-out infinite alternate;animation-delay:var(--h,0s)}
+.figcap{text-align:center;font-weight:900;font-size:3.4cqw;letter-spacing:.14em;margin-top:1cqw}
+.eq{position:absolute;left:0;right:0;top:62cqh;text-align:center;font-weight:900;font-size:7.4cqw;letter-spacing:-.01em}
+
+/* ---------- beat 4 flag ---------- */
+.flag{display:inline-block;width:.9em;height:.9em;background:var(--red);border:.6cqw solid var(--ink);border-radius:1cqw;position:relative;vertical-align:-.1em}
+.flag::before,.flag::after{content:"";position:absolute;background:#fff;left:50%;top:50%;transform:translate(-50%,-50%)}
+.flag::before{width:58%;height:18%}.flag::after{width:18%;height:58%}
+
+/* ---------- beat 5: bunker ---------- */
+.mtn{position:absolute;left:0;top:27cqh;width:100cqw}
+.mtn svg{width:100%;display:block;overflow:visible}
+.door{fill:#8e9098;stroke:var(--ink);stroke-width:1.6;transform-box:fill-box;transform-origin:left center;transform:scaleX(0)}
+.sc.on .door{animation:shut .32s cubic-bezier(.7,0,1,.6) var(--d) both}
+@keyframes shut{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.bman{animation:bob .35s ease-in-out infinite alternate}
+
+/* ---------- beat 6: vault ---------- */
+.vault{position:absolute;left:10cqw;top:31.5cqh;width:80cqw;height:66cqw}
+.vframe{position:absolute;inset:0;border:1cqw solid var(--ink);border-radius:3cqw;background:#ded7c6}
+.vlabel{position:absolute;left:0;right:0;top:-6cqw;text-align:center;font-weight:900;font-size:3.8cqw;letter-spacing:.2em}
+.bloom{position:absolute;left:50%;top:52%;width:120cqw;height:120cqw;transform:translate(-50%,-50%);opacity:0;
+  background:radial-gradient(circle,rgba(242,165,65,.95) 0,rgba(242,165,65,.45) 25%,rgba(242,165,65,0) 60%);transition:opacity .2s}
+.sc.on .bloom{opacity:1;transition:opacity .6s var(--e-out) 1.15s;animation:breathe 2s ease-in-out 1.8s infinite alternate}
+@keyframes breathe{to{filter:brightness(1.12)}}
+.gold{position:absolute;left:18cqw;top:20cqw;width:44cqw}
+.gold svg{width:100%;overflow:visible}
+.vdoor{position:absolute;left:12cqw;top:5cqw;width:56cqw;height:56cqw}
+.vdoor svg{width:100%;height:100%;overflow:visible}
+.sc.on .vdoor{animation:doorOff .75s cubic-bezier(.3,.2,.5,1) 1.05s both}
+@keyframes doorOff{to{transform:translate(85cqw,-18cqw) rotate(110deg);opacity:0}}
+.kicker{position:absolute;left:-8cqw;top:30cqw;width:34cqw}
+.kicker svg{width:100%}
+.sc.on .kicker{animation:kick 1.25s var(--e-io) .1s both}
+@keyframes kick{0%{transform:translate(-55cqw,10cqw) rotate(0)}55%{transform:translate(-14cqw,-10cqw) rotate(-14deg)}78%{transform:translate(2cqw,0) rotate(16deg)}100%{transform:translate(-4cqw,2cqw) rotate(0)}}
+
+/* ---------- beat 7 coins / 12 confetti ---------- */
+.coin{position:absolute;top:-8cqh;width:6cqw;height:6cqw;border-radius:50%;background:var(--amber);border:.6cqw solid var(--ink);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:3.4cqw;opacity:0}
+.sc.on .coin{animation:fall var(--dur) cubic-bezier(.5,0,.8,.5) var(--d) both}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:1;transform:translateY(115cqh) rotate(540deg)}}
+.cross{display:inline-block;position:relative;width:.75em;height:.75em;vertical-align:-.02em;margin-right:.15em}
+.cross::before,.cross::after{content:"";position:absolute;background:var(--green);border:.5cqw solid var(--ink);border-radius:.6cqw}
+.cross::before{left:33%;top:0;width:34%;height:100%}.cross::after{top:33%;left:0;height:34%;width:100%}
+.conf{position:absolute;top:-6cqh;width:2cqw;height:3.4cqw;border-radius:.4cqw;opacity:0}
+.sc.on .conf{animation:conf var(--dur) linear var(--d) both}
+@keyframes conf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:1;transform:translate(var(--dx),118cqh) rotate(var(--rot))}}
+
+/* ---------- beat 8 siren ---------- */
+.siren{animation:siren .5s steps(1) infinite}
+@keyframes siren{0%{color:var(--red)}50%{color:#2f6fe0}}
+
+/* ---------- beat 9 strike + stamp ---------- */
+.strike{position:relative;display:inline-block}
+.strike::after{content:"";position:absolute;left:-2%;top:50%;height:1.6cqw;width:0;background:var(--red);border-radius:1cqw;transform:rotate(-4deg)}
+.sc.on .strike::after{width:104%;transition:width .35s var(--e-io) var(--sd,.45s)}
+.stamp{position:absolute;left:50%;top:21.5cqh;font-weight:900;font-size:11cqw;letter-spacing:.02em;color:#b06d00;white-space:nowrap;
+  border:1.3cqw solid #b06d00;border-radius:2.5cqw;padding:0 3cqw;background:rgba(251,249,243,.9);opacity:0;transform:translate(-50%,0) rotate(-8deg) scale(2.2)}
+.sc.on .stamp{opacity:1;transform:translate(-50%,0) rotate(-8deg) scale(1);transition:opacity .08s var(--std,1s),transform .22s cubic-bezier(.5,0,.9,.6) var(--std,1s)}
+
+/* rows of figures */
+.frow{position:absolute;left:3cqw;right:3cqw;top:55cqh;height:15cqh;display:flex;justify-content:space-around;align-items:flex-end}
+.frow .f{width:12cqw}
+.frow .f svg{width:100%;display:block}
+.march svg{animation:bob .3s ease-in-out infinite alternate;animation-delay:var(--h)}
+.party svg{animation:jump .5s var(--e-io) infinite;animation-delay:var(--h)}
+
+/* ---------- beat 11 treaty ---------- */
+.paper{position:absolute;left:11cqw;top:27cqh;width:78cqw;background:var(--paper2);border:.8cqw solid var(--ink);border-radius:1.5cqw;
+  padding:5cqw 6cqw;box-shadow:1.4cqw 1.4cqw 0 var(--ink)}
+.sc.on .paper{transform:rotate(-1.5deg)}
+.p-t{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:7.4cqw;text-align:center;letter-spacing:.05em}
+.p-s{text-align:center;font-family:Georgia,serif;font-style:italic;font-size:3.5cqw;color:var(--ink2);margin:1cqw 0 4cqw}
+.p-l{font-family:Georgia,serif;font-size:4.2cqw;margin-bottom:2cqw}
+.p-w{font-family:Georgia,serif;font-weight:700;font-size:6.6cqw;white-space:nowrap;text-align:center;letter-spacing:.04em}
+.p-w .strike{--sd:1.6s}
+.p-the{text-align:center;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-weight:700;font-size:12cqw;color:var(--red);
+  clip-path:inset(0 100% 0 0);transform:rotate(-5deg);height:13cqw;margin-top:-1cqw}
+.sc.on .p-the{clip-path:inset(0 0 0 0);transition:clip-path .55s var(--e-io) 2.1s}
+.p-sig{display:flex;justify-content:space-between;margin-top:3cqw;font-family:Georgia,serif;font-size:3cqw;color:var(--ink2)}
+.p-sig span{border-top:.4cqw solid var(--ink);padding-top:1cqw;width:42%;text-align:center}
+.shake{position:absolute;left:10cqw;right:10cqw;top:58cqh;display:flex;justify-content:space-between}
+.shake .f{width:22cqw} .shake svg{width:100%;display:block}
+
+/* ---------- part 2 additions ---------- */
+#part{position:absolute;z-index:5;left:4cqw;top:3.2cqh;font-weight:900;font-size:3.4cqw;letter-spacing:.14em;background:var(--ink);color:var(--paper);
+  padding:.9cqw 2.2cqw;border-radius:1.6cqw;opacity:0;transform:translateY(-2cqw);transition:all .4s var(--e-out)}
+#stage.playing #part{opacity:1;transform:none}
+.ocean{position:absolute;left:0;top:30cqh;width:100cqw}
+.ocean svg{width:100%;display:block;overflow:visible}
+.wave{animation:wave 1.6s ease-in-out infinite alternate}
+@keyframes wave{to{transform:translateX(6px)}}
+.survived{position:absolute;left:50%;top:53cqh;font-weight:900;font-size:9cqw;color:var(--green);border:1.2cqw solid var(--green);border-radius:2.5cqw;
+  padding:0 3cqw;background:rgba(251,249,243,.92);white-space:nowrap;opacity:0;transform:translate(-50%,0) rotate(-7deg) scale(2.2)}
+.sc.on .survived{opacity:1;transform:translate(-50%,0) rotate(-7deg) scale(1);transition:opacity .08s 1.2s,transform .22s cubic-bezier(.5,0,.9,.6) 1.2s}
+.pov-hero{position:absolute;left:31cqw;top:30cqh;width:38cqw;height:38cqw}
+.pov-hero svg{position:absolute;inset:0;width:100%;height:100%}
+.you{position:absolute;left:0;right:0;top:-8cqw;text-align:center;font-weight:900;font-size:5.5cqw;color:var(--red)}
+.sc.on .me-man{animation:poofOut .25s ease-in 1.0s both}
+.me-roo{opacity:0}
+.sc.on .me-roo{animation:poofIn .55s var(--e-back) 1.1s both}
+@keyframes poofOut{to{opacity:0;transform:scale(.3) rotate(-20deg)}}
+@keyframes poofIn{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+.puff{position:absolute;left:50%;top:50%;width:46cqw;height:46cqw;margin:-23cqw;border-radius:50%;border:1.2cqw dashed var(--ink);opacity:0;transform:scale(.2)}
+.sc.on .puff{animation:puff .5s ease-out 1.0s both}
+@keyframes puff{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(1.3)}}
+.crowd{position:absolute;left:4cqw;right:4cqw;top:58cqh;display:flex;flex-wrap:wrap;justify-content:center;gap:0 1cqw}
+.crowd .r{width:8.5cqw}
+.crowd .r svg{width:100%;display:block;animation:hop .35s ease-in-out infinite alternate;animation-delay:var(--h)}
+.yodel{fill:none;stroke:var(--amber);stroke-width:2.2;stroke-linecap:round;opacity:0}
+.sc.on .yodel{animation:yod .7s ease-out var(--d) infinite}
+@keyframes yod{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+.yodel{transform-box:fill-box;transform-origin:left center}
+.aval{transform-box:fill-box;transform-origin:center;opacity:0}
+.sc.on .aval{animation:aval 1.5s cubic-bezier(.5,0,.8,.6) 1.7s both}
+@keyframes aval{0%{opacity:1;transform:translate(0,0) scale(.25)}100%{opacity:1;transform:translate(-62px,66px) scale(1.5)}}
+.buried{transform-box:fill-box;transform-origin:bottom center}
+.sc.on .buried{animation:bury .4s ease-in 2.9s both}
+@keyframes bury{to{transform:rotate(-80deg) translateY(4px);opacity:.3}}
+.paperstack{position:absolute;left:6cqw;top:-3cqw;width:9cqw}
+.denied{position:absolute;left:50%;top:44cqh;font-weight:900;font-size:10cqw;color:var(--red);border:1.2cqw solid var(--red);border-radius:2.5cqw;padding:0 3cqw;
+  background:rgba(251,249,243,.92);white-space:nowrap;opacity:0;transform:translate(-50%,0) rotate(6deg) scale(2.2)}
+.sc.on .denied{opacity:1;transform:translate(-50%,0) rotate(6deg) scale(1);transition:opacity .08s 2.6s,transform .22s cubic-bezier(.5,0,.9,.6) 2.6s}
+.cta{position:absolute;left:6cqw;right:6cqw;top:12.5cqh;text-align:center;background:var(--ink);color:var(--paper);border-radius:3cqw;padding:2.4cqw 3cqw;
+  font-weight:900;font-size:5.4cqw;line-height:1.15;box-shadow:1cqw 1cqw 0 var(--amber)}
+.cta b{display:block;color:var(--amber);font-size:7cqw}
+.carrot{display:inline-block;width:.8em;height:.8em;vertical-align:-.05em}
+</style>
+</head>
+<body>
+<div id="stage" data-sc="">
+  <!-- symbols -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <!-- stickman poses: head at (50,16) r10 -->
+      <symbol id="man" viewBox="0 0 100 100" overflow="visible">
+        <g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="50" cy="16" r="10" fill="var(--paper2)"/><path d="M50 26V60M50 34L35 52M50 34L65 52M50 60L38 92M50 60L62 92"/>
+        </g>
+      </symbol>
+      <symbol id="fight" viewBox="0 0 100 100" overflow="visible">
+        <g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="50" cy="16" r="10" fill="var(--paper2)"/><path d="M50 26V60M50 34L64 44L74 30M50 34L40 46L56 38M50 60L34 92M50 60L68 92"/>
+        </g>
+        <circle cx="75" cy="28" r="5" fill="currentColor"/><circle cx="57" cy="37" r="5" fill="currentColor"/>
+      </symbol>
+      <symbol id="cheer" viewBox="0 0 100 100" overflow="visible">
+        <g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="50" cy="16" r="10" fill="var(--paper2)"/><path d="M50 26V60M50 34L32 12M50 34L68 12M50 60L36 90M50 60L64 90"/>
+        </g>
+      </symbol>
+      <symbol id="hat" viewBox="0 0 100 100" overflow="visible">
+        <path d="M33 8H67" stroke="#2c6e3a" stroke-width="5" stroke-linecap="round"/>
+        <path d="M40 8Q41 -4 50 -4Q59 -4 60 8Z" fill="#2c6e3a" stroke="var(--ink)" stroke-width="2"/>
+        <path d="M58 1Q66 -8 74 -12" stroke="var(--amber)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="helmet" viewBox="0 0 100 100" overflow="visible">
+        <path d="M37 13Q38 1 50 1Q62 1 63 13Z" fill="#4c5a45" stroke="var(--ink)" stroke-width="2.5"/><path d="M35 13H65" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M50 1V-6" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+      </symbol>
+      <!-- stick kangaroo, facing right -->
+      <symbol id="roo" viewBox="0 0 100 100" overflow="visible">
+        <g fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M60 28C52 38 42 50 41 68"/>
+          <path d="M41 68C29 74 17 83 5 95"/>
+          <path d="M41 68C52 68 58 74 52 84L76 88"/>
+          <path d="M56 38L66 47L65 53"/>
+          <path d="M60 14L56 2M65 13L66 1"/>
+          <path d="M56 20C58 12 70 11 76 18L82 24C78 28 70 29 62 27C57 26 55 23 56 20Z" fill="var(--paper2)"/>
+        </g>
+        <circle cx="68" cy="19" r="2.2" fill="currentColor"/>
+      </symbol>
+      <symbol id="plane" viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></symbol>
+      <marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10Z" fill="var(--red)"/>
+      </marker>
+    </defs>
+  </svg>
+
+  <svg id="map" viewBox="0 0 100 178">
+    <g id="lands"></g>
+    <g id="labels"></g>
+    <g id="zoos"></g>
+    <path id="arrow" pathLength="1" marker-end="url(#ah)"/>
+    <g id="mroos"></g>
+  </svg>
+  <div id="grain"></div>
+  <div id="vig"></div>
+
+  <!-- 1 Uruguay callback -->
+  <div class="sc" data-s="0.1" data-e="3.4">
+    <div class="hl"><div class="rise" style="--d:.05s;font-size:9cqw">YOU SURVIVED</div><div class="rise" style="--d:.2s">URUGUAY</div></div>
+    <div class="ocean pop" style="--d:.1s"><svg viewBox="0 0 200 120">
+      <g fill="none" stroke="#7fb3d5" stroke-width="2" stroke-linecap="round" class="wave"><path d="M50 40q8-5 16 0t16 0 16 0 16 0 16 0"/><path d="M58 62q8-5 16 0t16 0 16 0 16 0"/><path d="M48 84q8-5 16 0t16 0 16 0 16 0 16 0"/></g>
+      <path d="M-20 20Q20 10 44 30Q56 50 46 76Q36 104 -20 110Z" fill="var(--land)" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M220 24Q172 22 160 44Q150 66 168 86Q184 104 220 106Z" fill="#9fd3ad" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/>
+      <text x="8" y="100" font-size="7.5" font-weight="900" fill="var(--ink2)" letter-spacing="1">AUSTRALIA</text>
+      <text x="166" y="100" font-size="7.5" font-weight="900" fill="var(--ink2)" letter-spacing="1">URUGUAY</text>
+      <g color="var(--ink)">
+        <svg x="18" y="40" width="22" height="22" viewBox="0 0 100 100"><use href="#roo"/></svg>
+        <svg x="4" y="58" width="22" height="22" viewBox="0 0 100 100"><use href="#roo"/></svg>
+        <svg x="24" y="66" width="20" height="20" viewBox="0 0 100 100"><use href="#roo"/></svg>
+        <svg x="172" y="48" width="26" height="30" viewBox="0 0 100 100" class="bman"><use href="#cheer"/></svg>
+      </g>
+      <text x="58" y="26" font-size="9" font-weight="900" fill="var(--red)">✕ NO SWIMMING</text>
+    </svg></div>
+    <div class="survived">SURVIVED ✓</div>
+  </div>
+
+  <!-- 2 They learned to book flights -->
+  <div class="sc bintro" data-s="3.4" data-e="6.8">
+    <div class="hl"><div class="rise redt" style="--d:.05s">BAD NEWS</div><span class="sub rise" style="--d:.2s">THEY BOOK FLIGHTS NOW</span></div>
+    <div class="laptop pop" style="--d:.1s">
+      <div class="screen">
+        <div class="bk-h"><svg><use href="#plane"/></svg>BOOK A FLIGHT</div>
+        <div class="row"><span class="k">FROM</span>Sydney (SYD)</div>
+        <div class="row"><span class="k">TO</span>Aus<i class="caret"></i></div>
+        <div class="list">
+          <div class="opt">Australia<small>Sydney · Melbourne · Perth</small></div>
+          <div class="opt o2">Austria<small>Vienna · Salzburg · Innsbruck</small><div class="cur"><svg viewBox="0 0 24 24"><path d="M3 2l17 10-7.5 1.6L9 21z" fill="#fff" stroke="#17171a" stroke-width="1.8" stroke-linejoin="round"/></svg></div></div>
+        </div>
+        
+      </div>
+      <div class="base"></div>
+    </div>
+    <div class="typer pop" style="--d:.3s"><svg class="fig" viewBox="0 0 100 100"><use href="#roo"/></svg></div>
+    
+  </div>
+
+
+  <!-- 3 POV flip -->
+  <div class="sc" data-s="6.8" data-e="10.5">
+    <div class="hl"><div class="rise" style="--d:.05s">PLOT TWIST</div></div>
+    <div class="pov-hero pop" style="--d:.1s">
+      <div class="you">YOU ↓</div>
+      <div class="puff"></div>
+      <svg class="fig me-man" viewBox="0 0 100 100"><use href="#man"/></svg>
+      <svg class="fig me-roo" viewBox="0 0 100 100"><use href="#roo"/></svg>
+    </div>
+    <div class="eq rise" style="--d:1.5s;top:52cqh"><span class="num"><span class="cnt" data-v="50000000" data-cs="8.3" data-cd="1.0" data-f="int">0</span></span> <span style="font-size:.6em;color:var(--ink2)">OF YOU</span></div>
+    <div class="crowd" data-gen="crowd"></div>
+  </div>
+
+  <!-- 4 Wrong country -->
+  <div class="sc b2" data-s="10.5" data-e="16.5">
+    <div class="hl" style="font-size:9.5cqw"><div class="rise" style="--d:.05s">AUSTRIA</div><div class="rise" style="--d:.9s"><span class="redt">≠</span> AUSTRALIA</div></div>
+    <div class="laptop pop" style="--d:.1s">
+      <div class="screen">
+        <div class="bk-h"><svg><use href="#plane"/></svg>BOOK A FLIGHT</div>
+        <div class="row"><span class="k">FROM</span>Sydney (SYD)</div>
+        <div class="row"><span class="k">TO</span>Aus<i class="caret"></i></div>
+        <div class="list">
+          <div class="opt">Australia<small>Sydney · Melbourne · Perth</small></div>
+          <div class="opt o2">Austria<small>Vienna · Salzburg · Innsbruck</small><div class="cur"><svg viewBox="0 0 24 24"><path d="M3 2l17 10-7.5 1.6L9 21z" fill="#fff" stroke="#17171a" stroke-width="1.8" stroke-linejoin="round"/></svg></div></div>
+        </div>
+        <div class="err">✕ WRONG COUNTRY</div>
+      </div>
+      <div class="base"></div>
+    </div>
+    <div class="typer pop" style="--d:.3s"><svg class="fig" viewBox="0 0 100 100"><use href="#roo"/></svg></div>
+    <div class="planes"></div>
+  </div>
+
+
+  <!-- 5 Austria map -->
+  <div data-map="at" class="sc" data-s="16.5" data-e="19">
+    <div class="hl"><div class="rise" style="--d:.05s">AUSTRIA</div>
+      <div class="rise num" style="--d:.3s;font-size:16cqw"><span class="inkbox"><span class="cnt" data-v="9" data-cs="16.8" data-cd="1.1" data-f="int">0</span>M</span></div>
+      <span class="sub rise" style="--d:.5s">CONFUSED PEOPLE</span></div>
+  </div>
+
+  <!-- B3 8-12 -->
+  <div class="sc" data-s="19" data-e="24">
+    <div class="hl"><div class="rise" style="--d:.05s">1 <span style="color:var(--ink2);font-size:.6em">VS</span> <span class="redt">5</span></div></div>
+    <div class="duel-man pop" style="--d:.1s"><svg class="fig" viewBox="0 0 100 100"><use href="#fight"/><use href="#hat"/></svg><div class="figcap">1 AUSTRIAN</div></div>
+    <div class="vs pop" style="--d:.3s">VS</div>
+    <div class="roos">
+      <div class="r pop" style="left:0;top:0;--d:.45s;--h:.0s"><svg class="fig" viewBox="0 0 100 100"><use href="#roo"/></svg></div>
+      <div class="r pop" style="left:16cqw;top:0;--d:.6s;--h:.1s"><svg class="fig" viewBox="0 0 100 100"><use href="#roo"/></svg></div>
+      <div class="r pop" style="left:31cqw;top:0;--d:.75s;--h:.2s"><svg class="fig" viewBox="0 0 100 100"><use href="#roo"/></svg></div>
+      <div class="r pop" style="left:7cqw;top:11cqh;--d:.9s;--h:.15s"><svg class="fig" viewBox="0 0 100 100"><use href="#roo"/></svg></div>
+      <div class="r pop" style="left:24cqw;top:11cqh;--d:1.05s;--h:.05s"><svg class="fig" viewBox="0 0 100 100"><use href="#roo"/></svg></div>
+    </div>
+    <div class="eq rise" style="--d:1.5s">50M ÷ 9M ≈ <span class="inkbox amber" style="color:var(--amber)">5</span></div>
+  </div>
+
+
+  <!-- 7 Yodeling avalanche -->
+  <div class="sc" data-s="24" data-e="28">
+    <div class="hl" style="font-size:11cqw"><div class="rise" style="--d:.05s">TACTICAL</div><div class="rise amber" style="--d:.15s;-webkit-text-stroke:.5cqw var(--ink)">YODELING</div></div>
+    <div class="mtn pop" style="--d:.1s">
+      <svg viewBox="0 0 200 150">
+        <path d="M-10 150L40 60L62 88L104 18L142 78L166 50L212 150Z" fill="var(--land)" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M94 34L104 18L116 37L109 33L103 40L98 33Z M33 72L40 60L48 70L43 68L39 74Z M160 58L166 50L173 60L168 58L165 62Z" fill="#fff" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>
+        
+        <g color="var(--ink)">
+          <svg x="92" y="0" width="12" height="20" viewBox="0 0 100 100" class="bman"><use href="#cheer"/><use href="#hat"/></svg>
+          <svg x="104" y="0" width="12" height="20" viewBox="0 0 100 100"><use href="#man"/><use href="#hat"/></svg>
+          <svg x="116" y="4" width="12" height="20" viewBox="0 0 100 100" class="bman"><use href="#cheer"/><use href="#hat"/></svg>
+        </g>
+        <path class="yodel" style="--d:.5s" d="M130 8q6 6 0 12"/><path class="yodel" style="--d:.7s" d="M136 4q9 10 0 20"/><path class="yodel" style="--d:.9s" d="M142 0q12 14 0 28"/>
+        <path class="aval" d="M70 40q10-14 26-8q14-10 24 2q12 4 6 16q-6 12-24 10q-16 6-28-4q-12-6-4-16z" fill="#fff" stroke="var(--ink)" stroke-width="2"/>
+        <g color="var(--ink)">
+          <svg class="buried" x="14" y="124" width="22" height="22" viewBox="0 0 100 100"><use href="#roo"/></svg>
+          <svg class="buried" x="34" y="126" width="20" height="20" viewBox="0 0 100 100"><use href="#roo"/></svg>
+          <svg class="buried" x="52" y="124" width="22" height="22" viewBox="0 0 100 100"><use href="#roo"/></svg>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 8 Austria wins, hop to Switzerland -->
+  <div data-map="flee" class="sc" data-s="28" data-e="30.8">
+    <div class="hl"><div class="rise" style="--d:.05s"><span class="greent">AUSTRIA WINS</span></div>
+      <div class="rise" style="--d:.8s;font-size:11cqw;margin-top:2cqw">→ <span class="flag"></span></div></div>
+  </div>
+
+  <!-- B5 16-20 -->
+  <div class="sc" data-s="30.8" data-e="35.8">
+    <div class="hl"><div class="rise" style="--d:.05s"><span class="num"><span class="cnt" data-v="370000" data-cs="31" data-cd="1.4" data-f="int">0</span></span></div>
+      <span class="sub rise" style="--d:.25s">NUCLEAR BUNKERS</span></div>
+    <div class="mtn pop" style="--d:.1s">
+      <svg viewBox="0 0 200 150">
+        <path d="M-10 150L40 60L62 88L104 18L142 78L166 50L212 150Z" fill="var(--land)" stroke="var(--ink)" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M94 34L104 18L116 37L109 33L103 40L98 33Z M33 72L40 60L48 70L43 68L39 74Z M160 58L166 50L173 60L168 58L165 62Z" fill="#fff" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>
+        <g stroke="var(--ink)" stroke-width="2" fill="var(--paper2)">
+          <rect x="52" y="104" width="38" height="26" rx="2"/><rect x="96" y="66" width="38" height="26" rx="2"/><rect x="118" y="108" width="38" height="26" rx="2"/>
+        </g>
+        <g color="var(--ink)">
+          <svg x="56" y="108" width="12" height="20" viewBox="0 0 100 100" class="bman"><use href="#man"/></svg>
+          <svg x="70" y="108" width="12" height="20" viewBox="0 0 100 100"><use href="#cheer"/></svg>
+          <svg x="102" y="70" width="12" height="20" viewBox="0 0 100 100"><use href="#man"/></svg>
+          <svg x="116" y="70" width="12" height="20" viewBox="0 0 100 100" class="bman"><use href="#man"/></svg>
+          <svg x="124" y="112" width="12" height="20" viewBox="0 0 100 100"><use href="#cheer"/></svg>
+          <svg x="138" y="112" width="12" height="20" viewBox="0 0 100 100"><use href="#man"/></svg>
+        </g>
+        <rect class="door" x="52" y="104" width="38" height="26" rx="2" style="--d:2.0s"/>
+        <rect class="door" x="96" y="66" width="38" height="26" rx="2" style="--d:2.15s"/>
+        <rect class="door" x="118" y="108" width="38" height="26" rx="2" style="--d:2.3s"/>
+      </svg>
+    </div>
+  </div>
+
+
+  <!-- B6 20-25 -->
+  <div class="sc" data-s="35.8" data-e="40.8">
+    <div class="hl"><div class="rise" style="--d:1.3s"><span class="amber" style="-webkit-text-stroke:.5cqw var(--ink)">BILLIONS</span></div>
+      <span class="sub rise" style="--d:1.45s">IN GOLD</span></div>
+    <div class="vault pop" style="--d:.05s">
+      <div class="vlabel">SWISS NATIONAL BANK</div>
+      <div class="vframe"></div>
+      <div class="bloom"></div>
+      <div class="gold"><svg viewBox="0 0 100 60">
+        <g fill="var(--amber)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round">
+          <path d="M6 58L12 44H40L46 58Z"/><path d="M54 58L60 44H88L94 58Z"/><path d="M30 44L36 30H64L70 44Z"/>
+          <path d="M8 44L14 30H30L26 44Z" opacity="0"/>
+          <path d="M42 30L48 16H52L58 30Z" opacity="0"/>
+        </g></svg></div>
+      <div class="vdoor"><svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="47" fill="#b9b3a3" stroke="var(--ink)" stroke-width="3.5"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="3 4"/>
+        <g stroke="var(--ink)" stroke-width="4" stroke-linecap="round"><path d="M50 32V68M32 50H68M37 37L63 63M63 37L37 63"/></g>
+        <circle cx="50" cy="50" r="7" fill="var(--ink)"/>
+      </svg></div>
+      <div class="kicker"><svg class="fig" viewBox="0 0 100 100"><use href="#roo"/></svg></div>
+    </div>
+  </div>
+
+
+  <!-- 11 Not carrots: free healthcare -->
+  <div data-map="health" class="sc" data-s="40.8" data-e="44.6">
+    <div class="hl" style="font-size:11cqw"><div class="rise" style="--d:.05s;font-size:8cqw;color:var(--ink2)"><svg class="carrot" viewBox="0 0 24 24"><path d="M4 20L15 6l3 3z" fill="#f08a24" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/><path d="M16 7l3-4M17 8l4-1M15 6l1-4" stroke="var(--green)" stroke-width="1.6" stroke-linecap="round"/></svg> <span class="strike" style="--sd:.8s">CARROTS</span></div>
+      <div class="rise" style="--d:1.4s"><span class="cross"></span>FREE</div><div class="rise" style="--d:1.5s">HEALTHCARE</div></div>
+    <div class="coins"></div>
+  </div>
+
+  <!-- 12a Zoo breakout -->
+  <div data-map="zoo" class="sc" data-s="44.6" data-e="46.8">
+    <div class="hl"><div class="rise siren" style="--d:.05s">ZOO</div><div class="rise siren" style="--d:.15s">BREAKOUT</div></div>
+  </div>
+
+  <!-- 12b New Outback -->
+  <div data-map="stamp" class="sc" data-s="46.8" data-e="49" style="--std:.55s">
+    <div class="hl" style="font-size:11.5cqw"><div class="rise" style="--d:.05s"><span class="strike" style="--sd:.2s">SWITZERLAND</span></div></div>
+    <div class="stamp">NEW OUTBACK</div>
+  </div>
+
+  <!-- 13 Germany: bureaucracy -->
+  <div data-map="ger" class="sc" data-s="49" data-e="53.7">
+    <div class="hl"><div class="rise" style="--d:.05s"><span class="num"><span class="cnt" data-v="84" data-cs="49.3" data-cd="1.3" data-f="int">0</span>M</span> GERMANS</div>
+      <span class="sub rise" style="--d:.9s">PURE BUREAUCRACY</span></div>
+    <div class="frow march" data-gen="clerks"></div>
+    <div class="denied">FORM 27B: DENIED</div>
+  </div>
+
+  <!-- B11 42-48 -->
+  <div class="sc" data-s="53.7" data-e="56.8">
+    <div class="hl" style="font-size:10cqw"><div class="rise" style="--d:.05s">ONE DEAL</div></div>
+    <div class="paper pop" style="--d:.1s">
+      <div class="p-t">PEACE TREATY</div>
+      <div class="p-s">between the Kangaroos and Germany</div>
+      <div class="p-l">§1. Delete forever:</div>
+      <div class="p-w"><span class="strike">DER · DIE · DAS</span></div>
+      <div class="p-the">→ THE</div>
+      <div class="p-sig"><span>Kangaroos</span><span>Germany</span></div>
+    </div>
+  </div>
+
+
+  <!-- B12 48-52 -->
+  <div data-map="deal" class="sc" data-s="56.8" data-e="58.0">
+    <div class="hl"><div class="pop" style="--d:.05s">DEAL <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--green)" stroke="var(--ink)" stroke-width="1.6"/><path d="M6.5 12.5l3.6 3.6L17.5 8.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <span class="sub rise" style="--d:.25s">GERMANY SIGNS</span></div>
+    <div class="frow party" data-gen="party"></div>
+    <div class="confetti"></div>
+  </div>
+
+
+  <!-- 15 Cliffhanger + part 3 CTA -->
+  <!-- B13 52-55 -->
+  <div class="sc b13" data-s="58" data-e="63.5">
+    <div class="cta pop" style="--d:.9s"><b>PART 3</b>follow @congrats_iknowthis</div>
+    <div class="laptop pop" style="--d:0s">
+      <div class="screen">
+        <div class="bk-h"><svg><use href="#plane"/></svg>BOOK A FLIGHT</div>
+        <div class="row"><span class="k">FROM</span>Sydney (SYD)</div>
+        <div class="row"><span class="k">TO</span>Aus<i class="caret"></i></div>
+        <div class="list">
+          <div class="opt">Australia<small>Sydney · Melbourne · Perth</small></div>
+          <div class="opt o2">Austria<small>Vienna · Salzburg · Innsbruck</small><div class="cur"><svg viewBox="0 0 24 24"><path d="M3 2l17 10-7.5 1.6L9 21z" fill="#fff" stroke="#17171a" stroke-width="1.8" stroke-linejoin="round"/></svg></div></div>
+        </div>
+      </div>
+      <div class="base"></div>
+    </div>
+    <div class="typer pop" style="--d:.1s"><svg class="fig" viewBox="0 0 100 100"><use href="#roo"/></svg></div>
+  </div>
+
+  <div id="tag"></div>
+  <div id="part">PART 2</div>
+  <div id="cap"></div>
+  <div id="hint">CLICK / SPACE play · R replay · F fullscreen · M sound · L loop · C captions</div>
+  <div id="toast"></div>
+</div>
+
+<script>
+(()=>{
+const DUR=63.5;
+const BEATS=[
+ [0,3.4,null,"You survived Uruguay because kangaroos couldn't cross the ocean."],
+ [3.4,6.8,null,"Bad news: they just learned how to book flights."],
+ [6.8,10.5,null,"Plot twist— this time, you're one of 50 million kangaroos."],
+ [10.5,16.5,null,"You still can't read a map, so you see Austria, read Australia, and invade the wrong country."],
+ [16.5,19,null,"Mountains, Mozart, 9 million confused people."],
+ [19,24,null,"Five of you for every Austrian. You grab boxing gloves for an easy win— "],
+ [24,28,null,"until Austrians retreat up the Alps and trigger tactical yodeling avalanches."],
+ [28,30.8,null,"Austria wins, so you hop to Switzerland."],
+ [30.8,35.8,null,"You expect a fight, but the entire population vanishes into Switzerland's 370,000 nuclear bunkers."],
+ [35.8,40.8,null,"Nobody's home, so you kick open the National Bank and find billions in gold."],
+ [40.8,44.6,null,"You don't buy carrots; you buy free healthcare for Europe."],
+ [44.6,49,null,"Word spreads. Every zoo kangaroo breaks out, turning Switzerland into New Outback."],
+ [49,53.7,null,"Next stop: Denmark— until 84 million Germans block the road with pure bureaucracy."],
+ [53.7,58,null,"So you offer one deal: delete der, die, and das. Germany signs."],
+ [58,63.5,null,"Then Australia hears the news, and the rest of the mob books a ticket to..."],
+];
+const stage=document.getElementById('stage');
+const $=s=>stage.querySelector(s), $$=s=>[...stage.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+
+/* ---------- map ---------- */
+const P=(lon,lat)=>[(lon-2)*6,(58-lat)*9.3];
+const C={
+ FR:[[-1,50],[1.6,51],[2.5,51.1],[4.2,50],[5.9,49.5],[6.3,49.5],[8.2,49],[7.6,47.6],[7,47.5],[6,46.2],[7,45.9],[6.6,45],[7.6,44],[7,43.5],[3,43.2],[-1,43.5]],
+ BX:[[2.5,51.1],[3.4,51.4],[4,52],[4.8,53.2],[7.2,53.3],[7,52.3],[5.9,51.8],[6.1,50.8],[6.3,49.5],[5.9,49.5],[4.2,50]],
+ DE:[[7.2,53.6],[8.6,53.9],[8.9,54.9],[9.9,54.8],[11,54],[13,54.5],[14.2,53.9],[14.6,52.6],[15,51.1],[12.1,50.3],[13.8,48.8],[13,47.5],[12.2,47.7],[10.2,47.3],[9.5,47.5],[7.6,47.6],[8.2,49],[6.3,49.5],[6.1,50.8],[5.9,51.8],[7,52.3],[7.2,53.3]],
+ DK:[[8.1,55],[9.9,54.8],[10.4,55.6],[10.6,56.6],[10.3,57.6],[8.6,57.1],[8.1,56.5]],
+ DK2:[[11,55.2],[12.6,55.6],[12.4,56.1],[11.1,55.9]],
+ DK3:[[9.9,55.4],[10.8,55.2],[10.8,55.6],[10,55.6]],
+ SE:[[12.6,56.2],[14.3,55.4],[16,56.2],[16.5,57.5],[17,59],[11,59],[11.8,57.3]],
+ PL:[[14.2,53.9],[18,54.8],[23.5,54.4],[24,52],[24,50.5],[22.5,49.1],[18.8,49.5],[17,50.3],[15,51.1],[14.6,52.6]],
+ CZ:[[12.1,50.3],[15,51.1],[17,50.3],[18.8,49.5],[16.9,48.6],[15,49],[13.8,48.8]],
+ SK:[[16.9,48.6],[18.8,49.5],[22.5,49.1],[22.5,48.3],[18.8,47.8],[17.1,48]],
+ AT:[[9.5,47.5],[10.2,47.3],[12.2,47.7],[13,47.5],[13.8,48.8],[15,49],[16.9,48.6],[17.1,48],[16.5,47],[16,46.7],[14.5,46.4],[13.7,46.5],[12.4,46.7],[10.5,46.9],[9.6,47]],
+ CH:[[6,46.2],[7,47.5],[7.6,47.6],[9.5,47.5],[9.6,47],[10.5,46.9],[10.1,46.3],[9,45.8],[8.4,46.4],[7,45.9]],
+ HU:[[16.5,47],[17.1,48],[18.8,47.8],[22.5,48.3],[22.9,47.9],[20.5,46.2],[18.8,45.9],[16.5,46.5],[16,46.7]],
+ SI:[[13.7,46.5],[14.5,46.4],[16,46.7],[16.5,46.5],[15.3,45.5],[13.6,45.5]],
+ HR:[[13.6,45.5],[15.3,45.5],[16.5,46.5],[18.8,45.9],[19.4,45.2],[17,45],[15.5,43.5],[14.5,45],[13.6,45.1]],
+ IT:[[6.6,45],[7,45.9],[8.4,46.4],[9,45.8],[10.1,46.3],[10.5,46.9],[12.4,46.7],[13.7,46.5],[13.6,45.7],[12.3,44.5],[13.6,43.5],[14.5,42],[16,41],[15,40],[12.5,41.3],[11,42.5],[10.3,43.8],[8.5,44.4],[7.6,44]],
+};
+const lands=$('#lands');
+for(const [id,pts] of Object.entries(C)){
+  const p=document.createElementNS(NS,'path');
+  p.setAttribute('d','M'+pts.map(q=>P(...q).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z');
+  p.setAttribute('class','c'); p.id='c-'+id.replace(/\d/,'');
+  if(/\d/.test(id)) p.removeAttribute('id'), p.classList.add('dk');
+  p.style.setProperty('--d',(P(...pts[0])[0]/132*1.6).toFixed(2)+'s');
+  lands.appendChild(p);
+}
+// islands of Denmark follow DK styling
+$$('.dk').forEach(p=>p.setAttribute('data-dk',''));
+const LABELS={AT:['AUSTRIA',14.6,47.75],CH:['SWITZERLAND',8.1,46.75],DE:['GERMANY',10.4,51.3],DK:['DENMARK',9.2,56.2],FR:['FRANCE',3.2,47],IT:['ITALY',11.6,44.4],PL:['POLAND',19,52.2]};
+const labelEls={};
+for(const [k,[t,lon,lat]] of Object.entries(LABELS)){
+  const e=document.createElementNS(NS,'text'); const [x,y]=P(lon,lat);
+  e.setAttribute('x',x);e.setAttribute('y',y);e.setAttribute('class','lbl');e.textContent=t;$('#labels').appendChild(e);labelEls[k]=e;
+}
+const CITIES=[[13.4,52.5],[2.35,48.85],[16.4,48.2],[14.4,50.1],[4.9,52.4],[11.6,48.1],[21,52.2],[12.6,55.7],[9.2,45.5],[10,53.55],[19,47.5],[4.8,45.8],[8.7,50.1],[6.9,50.9]];
+for(const c of CITIES){const [x,y]=P(...c);const g=document.createElementNS(NS,'g');
+  g.innerHTML=`<circle cx="${x}" cy="${y}" r="2.6" stroke-width=".7"/><rect x="${x-1.3}" y="${y-1.3}" width="2.6" height="2.6" stroke-width=".5"/><path d="M${x-.45} ${y-1.3}v2.6M${x+.45} ${y-1.3}v2.6" stroke="#17171a" stroke-width=".35"/>`;
+  $('#zoos').appendChild(g);}
+const ARW=[P(8.3,47.1),P(9.6,51.5),P(9.4,55.6)];
+$('#arrow').setAttribute('d',`M${ARW[0]} Q${ARW[1]} ${ARW[2]}`);
+
+// map kangaroos
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const MR=[];
+for(let i=0;i<80;i++){
+  const u=document.createElementNS(NS,'use'); u.setAttribute('href','#roo'); u.setAttribute('class','mr'); $('#mroos').appendChild(u);
+  const home=P(rnd(6.9,9.7),rnd(46.4,47.3));
+  let from,st;
+  if(i<36){from=P(rnd(13.3,16.2),rnd(47.1,48.2)); st=28.4+i*.03+rnd(0,.4);}
+  else{const c=CITIES[i%CITIES.length]; from=P(c[0]+rnd(-.3,.3),c[1]+rnd(-.2,.2)); st=44.75+(i-36)*.02+rnd(0,.25);}
+  MR.push({i,u,home,from,st,ph:rnd(0,6.28),flip:from[0]>home[0]});
+}
+
+/* generated bits */
+const planes=$('.b2 .planes');
+for(let i=0;i<14;i++){const d=document.createElement('div');d.className='plane';
+  d.style.cssText=`left:${rnd(-5,60)}cqw;top:${rnd(78,100)}cqh;--d:${(3.6+i*.08).toFixed(2)}s`;d.innerHTML='<svg viewBox="0 0 24 24"><use href="#plane"/></svg>';planes.appendChild(d);}
+const coins=$('.coins');
+for(let i=0;i<22;i++){const d=document.createElement('div');d.className='coin';d.textContent='€';
+  d.style.cssText=`left:${rnd(2,90)}cqw;--d:${(.05+i*.07+rnd(0,.15)).toFixed(2)}s;--dur:${rnd(1.3,1.9).toFixed(2)}s`;coins.appendChild(d);}
+const conf=$('.confetti'); const CC=['#f2a541','#2f9e4f','#e5484d','#2f6fe0','#17171a'];
+for(let i=0;i<60;i++){const d=document.createElement('div');d.className='conf';
+  d.style.cssText=`left:${rnd(0,98)}cqw;background:${CC[i%5]};--d:${(.1+rnd(0,1.6)).toFixed(2)}s;--dur:${rnd(1.8,2.8).toFixed(2)}s;--dx:${rnd(-15,15).toFixed(1)}cqw;--rot:${rnd(300,900)|0}deg`;conf.appendChild(d);}
+$('[data-gen=clerks]').innerHTML=Array.from({length:6},(_,i)=>`<div class="f pop" style="--d:${(.5+i*.08).toFixed(2)}s;--h:${(i%2)*.15}s;position:relative"><svg class="paperstack" viewBox="0 0 20 24"><rect x="2" y="8" width="16" height="15" fill="#fff" stroke="#17171a" stroke-width="1.2"/><rect x="3" y="4" width="15" height="5" fill="#fff" stroke="#17171a" stroke-width="1.2"/><rect x="1" y="1" width="16" height="4" fill="#fff" stroke="#17171a" stroke-width="1.2"/></svg><svg class="fig" viewBox="0 0 100 100"><use href="#cheer"/><use href="#helmet"/></svg></div>`).join('');
+$('[data-gen=crowd]').innerHTML=Array.from({length:20},(_,i)=>`<div class="r pop" style="--d:${(1.6+i*.04).toFixed(2)}s;--h:${(i%4)*.08}s"><svg class="fig" viewBox="0 0 100 100"><use href="#roo"/></svg></div>`).join('');
+$('[data-gen=party]').innerHTML=Array.from({length:6},(_,i)=>`<div class="f pop" style="--d:${(.3+i*.07).toFixed(2)}s;--h:${(i*.09).toFixed(2)}s"><svg class="fig" viewBox="0 0 100 100">${i%2?'<use href="#roo"/>':'<use href="#cheer"/><use href="#helmet"/>'}</svg></div>`).join('');
+
+/* ---------- captions ---------- */
+const CHUNKS=[];
+BEATS.forEach(([s,e,,txt])=>{
+  const ws=txt.split(/\s+/); const n=ws.length; const step=(e-s-.35)/n;
+  let cur=null;
+  ws.forEach((w,i)=>{
+    const t=s+.1+i*step;
+    if(!cur||cur.words.length>=3||cur.chars+w.length>15){cur={s:t,words:[],chars:0};CHUNKS.push(cur);}
+    cur.words.push({w,t});cur.chars+=w.length+1;
+    if(/[.,:…]$/.test(w))cur.chars=99;
+  });
+  CHUNKS[CHUNKS.length-1].end=e;
+});
+CHUNKS.forEach((c,i)=>{c.e=c.end||(CHUNKS[i+1]?CHUNKS[i+1].s:DUR);});
+const capEl=$('#cap'); let capIdx=-1, capSpans=[];
+function renderCap(t){
+  const i=t==null?-1:CHUNKS.findIndex(c=>t>=c.s&&t<c.e);
+  if(i!==capIdx){capIdx=i;capEl.innerHTML='';capSpans=[];
+    if(i>=0){const ch=document.createElement('span');ch.className='chunk';
+      CHUNKS[i].words.forEach(w=>{const s=document.createElement('span');s.className='w';s.textContent=w.w;ch.appendChild(s);capSpans.push([s,w.t]);});
+      capEl.appendChild(ch);}}
+  let last=-1;capSpans.forEach(([s,wt],k)=>{const said=t>=wt;s.classList.toggle('said',said);if(said)last=k;});
+  capSpans.forEach(([s],k)=>s.classList.toggle('now',k===last));
+}
+
+/* ---------- camera ---------- */
+const KEYS=[
+ {t:0,lon:11.6,lat:50.4,w:112,d:0},
+ {t:16.5,lon:11.6,lat:50.4,w:112,d:0},
+ {t:16.55,lon:13.4,lat:47.7,w:54,d:.55,e:'out'},
+ {t:28,lon:11.6,lat:47.4,w:74,d:.6},
+ {t:40.8,lon:11.6,lat:50.2,w:118,d:0},
+ {t:44.6,lon:11,lat:49.6,w:112,d:.5},
+ {t:46.8,lon:8.2,lat:46.9,w:36,d:.5,e:'out'},
+ {t:49,lon:10.2,lat:51.4,w:92,d:.9},
+ {t:50.6,lon:10.4,lat:51.1,w:68,d:.7},
+ {t:56.8,lon:10.4,lat:51.1,w:74,d:0},
+ {t:56.85,lon:10.4,lat:51.1,w:64,d:1.2,e:'io'},
+];
+const ease={out:p=>1-Math.pow(1-p,4),io:p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2};
+function cam(t){
+  let i=0;for(let k=0;k<KEYS.length;k++)if(KEYS[k].t<=t)i=k;
+  const k=KEYS[i],pv=KEYS[Math.max(0,i-1)];
+  const p=k.d?Math.min(1,(t-k.t)/k.d):1;const f=(ease[k.e]||ease.io)(p);
+  const L=(a,b)=>a+(b-a)*f;
+  return {lon:L(pv.lon,k.lon),lat:L(pv.lat,k.lat),w:L(pv.w,k.w)};
+}
+const map=$('#map');
+function setCam(c,drift){
+  let [x,y]=P(c.lon,c.lat);let w=c.w;
+  if(drift!=null){x+=Math.sin(drift/9)*1.6;y+=Math.cos(drift/11)*1.2;w*=1+Math.sin(drift/10)*.012;}
+  const h=w*16/9;
+  map.setAttribute('viewBox',`${(x-w/2).toFixed(2)} ${(y-h*.47).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+  lands.setAttribute('stroke-width',(w/170).toFixed(3));
+  const fs=w/24;$('#labels').style.fontSize=fs+'px';$('#labels').setAttribute('stroke-width',(fs*.35).toFixed(2));
+  $('#arrow').setAttribute('stroke-width',(w/90).toFixed(2));
+  return w;
+}
+
+/* ---------- audio ---------- */
+let AC=null,master=null,NB=null,soundOn=true;
+function ac(){
+  if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.55;master.connect(AC.destination);
+    NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  if(AC.state==='suspended')AC.resume();return AC;
+}
+function env(g,t,a,d,pk){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);}
+function noise({dur=.4,type='bandpass',f0=800,f1=f0,q=1,a=.01,peak=.4,at=0}){
+  const t=AC.currentTime+at,s=AC.createBufferSource();s.buffer=NB;s.loop=true;
+  const f=AC.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+a+dur);
+  const g=AC.createGain();env(g,t,a,dur,peak);s.connect(f).connect(g).connect(master);s.start(t,Math.random());s.stop(t+a+dur+.05);}
+function tone({f=440,f1=f,dur=.3,type='sine',a=.005,peak=.3,at=0}){
+  const t=AC.currentTime+at,o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f1,t+a+dur);
+  const g=AC.createGain();env(g,t,a,dur,peak);o.connect(g).connect(master);o.start(t);o.stop(t+a+dur+.05);}
+const SFX={
+ whoosh:()=>noise({dur:.4,f0:300,f1:3500,q:.8,a:.12,peak:.35}),
+ tick:()=>tone({f:2200,dur:.025,type:'square',peak:.04}),
+ click:()=>{noise({dur:.03,type:'highpass',f0:3000,peak:.5});tone({f:1800,dur:.02,type:'square',peak:.1});},
+ buzz:()=>{tone({f:110,dur:.4,type:'sawtooth',peak:.22});tone({f:117,dur:.4,type:'square',peak:.1});},
+ jet:()=>noise({dur:1.5,type:'lowpass',f0:300,f1:2600,q:.5,a:.4,peak:.45}),
+ bell:()=>{[0,.4].forEach(at=>[880,1320,2240].forEach((f,k)=>tone({f,dur:1.3,peak:.22/(k+1),at})));},
+ rumble:()=>{noise({dur:2.4,type:'lowpass',f0:160,f1:90,q:.7,a:.3,peak:.9});tone({f:46,dur:2.2,a:.3,peak:.3});},
+ clang:()=>{tone({f:95,f1:70,dur:.45,type:'square',peak:.2});noise({dur:.22,type:'bandpass',f0:1800,q:3,peak:.35});tone({f:420,dur:.6,type:'triangle',peak:.08});},
+ thud:()=>{tone({f:90,f1:35,dur:.35,peak:.8});noise({dur:.08,type:'lowpass',f0:800,peak:.4});},
+ kaching:()=>{tone({f:2637,dur:.5,type:'triangle',peak:.15,at:.04});tone({f:3520,dur:.7,type:'triangle',peak:.12,at:.12});noise({dur:.06,type:'highpass',f0:5000,peak:.25});},
+ coins:()=>{for(let i=0;i<18;i++)tone({f:2400+Math.random()*1800,dur:.12,type:'triangle',peak:.06,at:i*.07+Math.random()*.04});},
+ choir:()=>{[261.6,329.6,392,523.3].forEach(f=>{tone({f,dur:1.5,a:.35,peak:.07});tone({f:f*1.004,dur:1.5,a:.35,peak:.05,type:'triangle'});});},
+ siren:()=>{const t=AC.currentTime,o=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain();o.type='square';fl.type='lowpass';fl.frequency.value=1800;
+   env(g,t,.05,2.4,.07);for(let k=0;k<10;k++)o.frequency.setValueAtTime(k%2?950:650,t+k*.25);o.connect(fl).connect(g).connect(master);o.start(t);o.stop(t+2.6);},
+ stamp:()=>{tone({f:120,f1:50,dur:.25,peak:.7});noise({dur:.12,type:'lowpass',f0:1500,peak:.5});},
+ drum:()=>{tone({f:70,f1:40,dur:.45,peak:.9});noise({dur:.15,type:'lowpass',f0:400,peak:.4});},
+ scratch:()=>{for(let i=0;i<3;i++)noise({dur:.11,type:'bandpass',f0:3000,f1:5000,q:2,peak:.2,at:i*.14});},
+ gavel:()=>{[0,.22].forEach(at=>{tone({f:200,f1:120,dur:.12,peak:.5,at});noise({dur:.04,type:'highpass',f0:2000,peak:.3,at});});},
+ yodel:()=>{[392,587,392,659,523,784].forEach((f,k)=>{tone({f,f1:f*1.03,dur:.16,type:'triangle',peak:.12,at:k*.19});tone({f:f*2,dur:.12,peak:.03,at:k*.19});});},
+ cheer:()=>{noise({dur:2.5,type:'bandpass',f0:900,f1:1200,q:.6,a:.2,peak:.5});noise({dur:2.3,type:'bandpass',f0:2500,q:1,a:.3,peak:.2});},
+};
+const Q=[[0.05,'whoosh'],[1.3,'stamp'],[3.4,'whoosh'],[7.8,'whoosh'],[10.5,'whoosh'],[13.4,'click'],[13.6,'buzz'],[14.1,'jet'],[14.7,'jet'],
+ [16.55,'whoosh'],[19.3,'bell'],[24.5,'yodel'],[25.7,'rumble'],[28.3,'rumble'],[32.8,'clang'],[32.95,'clang'],[33.1,'clang'],[36.9,'thud'],[37.15,'kaching'],
+ [40.9,'coins'],[41.6,'scratch'],[42.3,'choir'],[44.7,'siren'],[47.35,'stamp'],[49.1,'whoosh'],[49.4,'drum'],[50,'drum'],[50.6,'drum'],[51.6,'stamp'],
+ [55.3,'scratch'],[56.55,'gavel'],[56.85,'cheer'],[58.05,'whoosh'],[63.3,'click']];
+for(let k=0;k<12;k++)Q.push([3.8+k*.15,'tick']);
+for(let k=0;k<10;k++)Q.push([8.3+k*.1,'tick']);
+for(let k=0;k<11;k++)Q.push([16.8+k*.1,'tick']);
+for(let k=0;k<14;k++)Q.push([31+k*.1,'tick']);
+for(let k=0;k<13;k++)Q.push([49.3+k*.1,'tick']);
+Q.sort((a,b)=>a[0]-b[0]);
+let qi=0;
+
+/* ---------- playback ---------- */
+let state='idle',t0=0,pausedT=0,loop=false,lastBeat=-1;
+const scenes=$$('.sc').map(el=>({el,s:+el.dataset.s,e:+el.dataset.e}));
+const cnts=$$('.cnt').map(el=>({el,v:+el.dataset.v,cs:+el.dataset.cs,cd:+el.dataset.cd,f:el.dataset.f}));
+const tag=$('#tag');
+function resetScenes(){scenes.forEach(s=>s.el.classList.remove('on'));void stage.offsetWidth;lastBeat=-1;capIdx=-2;}
+function play(from=0){ac();resetScenes();t0=performance.now()-from*1000;qi=Q.findIndex(q=>q[0]>=from);if(qi<0)qi=Q.length;state='play';stage.classList.remove('paused');hideHint();}
+function toIdle(){state='idle';resetScenes();}
+function render(t){
+  const playing=t!=null;
+  const b=playing?BEATS.findIndex(x=>t>=x[0]&&t<x[1])+1:0;
+  let sc='';
+  for(const s of scenes){const on=playing&&t>=s.s&&t<s.e;s.el.classList.toggle('on',on);if(on&&s.el.dataset.map)sc=s.el.dataset.map;}
+  stage.dataset.sc=sc;
+  stage.classList.toggle('map-on',!playing||!!sc);
+  stage.classList.toggle('playing',playing);
+  if(b!==lastBeat){lastBeat=b;const ty=b?BEATS[b-1][2]:null;
+    tag.className='';void tag.offsetWidth;
+    if(ty){tag.textContent=ty==='p'?'PROBLEM':'SOLUTION';tag.className=ty+' go';}
+    }
+  {const rn=playing&&t>=47.2&&t<58;if(labelEls.CH.classList.contains('renamed')!==rn){labelEls.CH.textContent=rn?'NEW OUTBACK':'SWITZERLAND';labelEls.CH.classList.toggle('renamed',rn);}}
+  if(playing)for(const c of cnts){const p=Math.max(0,Math.min(1,(t-c.cs)/c.cd));const v=c.v*ease.out(p);
+    c.el.textContent=c.f==='m1'?v.toFixed(1):Math.round(v).toLocaleString('en-US');}
+  const w=setCam(playing?cam(t):KEYS[0],playing?null:performance.now()/1000);
+  // arrow
+  const ar=$('#arrow');
+  if(playing&&t>=49.1&&t<53.7){const p=ease.io(Math.min(1,(t-49.1)/1.2));ar.style.strokeDashoffset=1-p;ar.style.opacity=1;}
+  else{ar.style.strokeDashoffset=1;ar.style.opacity=0;}
+  // map kangaroos
+  const sz=w/20;
+  for(const m of MR){
+    let pos=null,hopY=0,flip=m.flip;
+    if(playing){
+      const inAT=m.i<36;
+      const active=(inAT&&t>=28&&t<30.8)||(inAT&&t>=40.8&&t<49)||(!inAT&&t>=44.6&&t<49);
+      if(active){
+        const p=Math.max(0,Math.min(1,(t-m.st)/1.6));
+        const f=ease.io(p);
+        pos=[m.from[0]+(m.home[0]-m.from[0])*f,m.from[1]+(m.home[1]-m.from[1])*f];
+        hopY=Math.abs(Math.sin(t*9+m.ph))*sz*.35;
+        if(p>=1){hopY*=.35;}
+        if(sc==='health')hopY=0;
+      }
+    }
+    if(pos){const x=pos[0]-sz/2,y=pos[1]-sz-hopY;
+      m.u.setAttribute('x',x.toFixed(2));m.u.setAttribute('y',y.toFixed(2));m.u.setAttribute('width',sz.toFixed(2));m.u.setAttribute('height',sz.toFixed(2));
+      m.u.setAttribute('transform',flip?`translate(${(2*pos[0]).toFixed(2)} 0) scale(-1 1)`:'');m.u.style.display='';}
+    else m.u.style.display='none';
+  }
+  renderCap(playing?t:null);
+  // sfx
+  if(playing){while(qi<Q.length&&Q[qi][0]<=t){if(soundOn&&t-Q[qi][0]<.25)try{SFX[Q[qi][1]]();}catch(e){}qi++;}}
+}
+function frame(now){
+  requestAnimationFrame(frame);
+  let t=null;
+  if(state==='play'){t=(now-t0)/1000;if(t>=DUR){if(loop){play(0);t=0;}else{toIdle();t=null;}}}
+  else if(state==='pause')t=pausedT;
+  render(t);
+}
+requestAnimationFrame(frame);
+
+/* ---------- controls ---------- */
+const hint=$('#hint');let hintTimer=setTimeout(hideHint,4000);
+function hideHint(){hint.classList.add('gone');}
+const toast=$('#toast');let toastT;
+function say(s){toast.textContent=s;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),900);}
+function toggle(){
+  if(state==='idle')play(0);
+  else if(state==='play'){pausedT=(performance.now()-t0)/1000;state='pause';stage.classList.add('paused');}
+  else{t0=performance.now()-pausedT*1000;state='play';stage.classList.remove('paused');}
+}
+stage.addEventListener('click',toggle);
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k===' '){e.preventDefault();toggle();}
+  else if(k==='r')play(0);
+  else if(k==='f'){try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>say('Fullscreen blocked here'));}catch(_){say('Fullscreen blocked here');}}
+  else if(k==='m'){soundOn=!soundOn;say(soundOn?'Sound on':'Sound off');}
+  else if(k==='l'){loop=!loop;say(loop?'Loop on':'Loop off');}
+  else if(k==='c'){stage.classList.toggle('nocap');say(stage.classList.contains('nocap')?'Captions off':'Captions on');}
+});
+let mt;function wake(){document.body.classList.remove('nocursor');clearTimeout(mt);mt=setTimeout(()=>document.body.classList.add('nocursor'),3000);}
+addEventListener('mousemove',wake);wake();
+// test hook: ?t=12 starts playing from 12s
+const qt=new URLSearchParams(location.search).get('t');if(qt!=null){soundOn=false;play(+qt);}
+window.__seek=t=>{soundOn=false;play(t);};
+})();
+</script>
+</body>
+</html>
