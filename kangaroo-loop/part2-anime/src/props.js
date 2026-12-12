@@ -229,3 +229,44 @@ export function ctaCard(c, x, y, p) {
   text(c, 'follow @congrats_iknowthis', 0, 62, 54, '#fff', null, 0, 800);
   c.restore();
 }
+
+// ---- Europe locator: a small inset map, the current country lit, the kangaroo's route so far ----
+const EU = {
+  FR: '-4.5,48.5 -1.5,49.7 1.5,50.9 2.6,51.1 4.2,49.9 6,49.4 8.2,49 7.6,47.6 6.8,47.3 6,46.2 6.6,45.1 7.6,43.8 6.2,43.1 3.2,43.3 3,42.5 -1.8,43.4 -1.2,46.1 -2.4,47.3 -4.5,47.8',
+  ES: '-1.8,43.4 3,42.5 3.2,41.9 0.5,40.5 -0.3,39.4 -2.2,36.7 -5.6,36 -7.4,37.2 -9,38.7 -9.5,42.9 -8,43.7',
+  IT: '6.6,45.1 7.6,43.8 8.7,44.4 10.5,43.9 12.4,41.7 15.6,40.1 16,38.4 15.6,38 17.1,39.4 18.5,40.2 16.2,41.4 14,42.6 12.4,44.5 13.7,45.7 12.4,46.6 10.5,46.9 8.9,46.4 7,45.9',
+  CH: '6,46.2 6.8,47.3 7.6,47.6 8.6,47.8 9.6,47.5 10.5,46.9 10.1,46.2 8.9,46.4 7,45.9',
+  AT: '9.6,47.5 10.5,46.9 12.4,46.6 13.7,46.5 16.1,46.8 17.1,48 16.9,48.6 15,49 13.8,48.6 13,47.5 12.2,47.7 10.5,47.4',
+  DE: '6,51.8 7,53.6 8.6,53.9 8.9,54.9 9.9,54.8 11,54 13.8,54.2 14.4,53.2 14.7,51.6 15,50.9 12.1,50.3 13.8,48.6 13,47.5 12.2,47.7 10.5,47.4 9.6,47.5 8.6,47.8 7.6,47.6 8.2,49 6,49.4 6.2,50.8',
+  DK: '8.1,55.5 8.6,57.1 10.6,57.7 10.6,56.2 12.6,55.6 12.1,54.6 9.9,54.8 8.9,54.9',
+  NL: '3.4,51.4 4.6,53 6.9,53.4 7,52.2 6,51.8 6.2,50.8 5.8,51.1 4.2,51.4',
+  BE: '2.6,51.1 3.4,51.4 4.2,51.4 5.8,51.1 6.2,50.8 6,49.4 4.2,49.9',
+  PL: '14.4,53.2 14.7,51.6 15,50.9 18.8,49.6 22.6,49.1 23.9,50.4 23.6,52.6 23.4,54.2 19.6,54.4 16.4,54.5 14.2,53.9',
+  CZ: '12.1,50.3 15,50.9 16.9,50.4 18.8,49.6 16.9,48.6 15,49 13.8,48.6',
+  HU: '16.1,46.8 17.1,48 18.8,48.1 22.1,48.4 22.6,47.9 20.4,46.2 18.8,45.9 16.6,46.5',
+  GB: '-5.7,50 1.4,51.2 1.7,52.7 0.2,53.5 -1.6,55.6 -3.1,58.6 -5,58.6 -6.2,56.8 -4.8,54.8 -3,53.4 -4.7,52.8 -5.3,51.7',
+};
+export const EU_LABEL = {AT: 'AUSTRIA', CH: 'SWITZERLAND', DE: 'GERMANY', DK: 'DENMARK'};
+export function europeMap(c, x, y, w, h, lit, roo, trail, t, alpha = 1) {
+  const pr = (lon, lat) => [x + ((lon + 6) / 32) * w, y + ((58.5 - lat) / 22) * h];
+  c.save(); c.globalAlpha = alpha;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 18; c.shadowOffsetY = 6; rrect(c, x - 10, y - 10, w + 20, h + 20, 22, '#7fb6d8', 0); c.restore();
+  c.save(); c.beginPath(); c.roundRect(x - 10, y - 10, w + 20, h + 20, 22); c.clip();
+  for (const [id, pts] of Object.entries(EU)) {
+    c.beginPath(); pts.split(' ').forEach((p, i) => { const [a, b] = p.split(',').map(Number); const [px, py] = pr(a, b); i ? c.lineTo(px, py) : c.moveTo(px, py); });
+    c.closePath(); c.fillStyle = id === lit ? '#f2a541' : '#eef0e2'; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(43,36,33,.55)'; c.stroke();
+  }
+  if (trail.length > 1) { c.setLineDash([10, 8]); c.lineWidth = 5; c.strokeStyle = '#c8102e'; c.beginPath(); trail.forEach(([a, b], i) => { const [px, py] = pr(a, b); i ? c.lineTo(px, py) : c.moveTo(px, py); }); c.stroke(); c.setLineDash([]); }
+  c.restore();
+  if (roo) { const [px, py] = pr(...roo), b = 6 * Math.abs(Math.sin(t * 6));
+    c.beginPath(); c.arc(px, py - b, 13, 0, 7); c.fillStyle = '#c48446'; c.fill(); c.lineWidth = 4; c.strokeStyle = INK; c.stroke(); }
+  rrect(c, x - 10, y - 10, w + 20, h + 20, 22, null, 5);
+  if (lit && EU_LABEL[lit]) { rrect(c, x + w / 2 - 120, y + h + 18, 240, 52, 26, '#17171a', 0); text(c, EU_LABEL[lit], x + w / 2, y + h + 45, 30, '#fff', null, 0); }
+  c.restore();
+}
+export function placeTag(c, label, x, y) {
+  c.font = '900 34px Inter, "DejaVu Sans", Arial, sans-serif'; const w = c.measureText(label).width + 90;
+  rrect(c, x - w, y, w, 64, 32, '#17171a', 0);
+  c.beginPath(); c.arc(x - w + 34, y + 26, 11, Math.PI, 0); c.lineTo(x - w + 34, y + 48); c.closePath(); c.fillStyle = '#e0302b'; c.fill();
+  text(c, label, x - w / 2 + 22, y + 33, 34, '#fff', null, 0);
+}

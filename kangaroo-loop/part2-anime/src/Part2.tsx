@@ -54,9 +54,9 @@ function counter(c: C2, t: number, t0: number, value: number, label: string) {
   if (t < t0) return;
   const p = clamp((t - t0) / 0.9), v = Math.round(value * (1 - Math.pow(1 - p, 3)));
   const k = pop(t, t0, 0.3);
-  c.save(); c.translate(540, 300); c.scale(k, k);
-  P.text(c, v.toLocaleString('en-US'), 0, 0, 132, '#ffffff', '#1d1b1a', 22);
-  if (label) P.text(c, label, 0, 100, 50, '#ffe27a', '#1d1b1a', 12);
+  c.save(); c.translate(540, 450); c.scale(k, k);
+  P.text(c, v.toLocaleString('en-US'), 0, 0, 112, '#ffffff', '#1d1b1a', 20);
+  if (label) P.text(c, label, 0, 84, 44, '#ffe27a', '#1d1b1a', 11);
   c.restore();
 }
 
@@ -77,9 +77,9 @@ CHUNKS.forEach((c, i) => { if (CHUNKS[i + 1] && CHUNKS[i + 1].s < c.e) c.e = CHU
 function captions(c: C2, t: number) {
   const ch = CHUNKS.find((x) => t >= x.s && t < x.e); if (!ch) return;
   const k = 1 + 0.08 * Math.sin(Math.PI * clamp((t - ch.s) / 0.14));
-  c.save(); c.translate(540, 1352); c.scale(k, k);
+  c.save(); c.translate(540, 735); c.scale(k, k);
   c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 14; c.shadowOffsetY = 5;
-  P.text(c, ch.text.replace(/—$/, ''), 0, 0, 78, '#ffffff', '#141210', 15);
+  P.text(c, ch.text.replace(/—$/, ''), 0, 0, 60, '#ffffff', '#141210', 12);
   c.restore();
 }
 
@@ -141,7 +141,7 @@ const SCENES: Scene[] = [
       fig(c, 'man', {...AUS, mood: gl ? 'shock' : 'bored', look: 1}, 190, GROUND, 640, {bob: breathe(t)});
       for (let i = 0; i < 5; i++) fig(c, 'roo', {mood: 'angry', pose: gl ? 'fight' : 'stand', extras: {gloves: gl}}, 500 + (i % 3) * 200 + (i > 2 ? 100 : 0), (i > 2 ? GROUND : MID + 20), i > 2 ? 520 : 400,
         {flip: true, k: pop(t, LS(5) + i * 0.1), bob: gl ? hop(t, i, 22) : 0});
-      P.text(c, '5 VS 1', 540, 320, 130, '#ffffff', '#141210', 22);
+      P.text(c, '5 VS 1', 540, 450, 120, '#ffffff', '#141210', 22);
     }},
   { // 7 the Austrians retreat up the Alps and yodel down an avalanche
     bg: 'alps', cx: 980, dx: 0, draw(c, t) {
@@ -161,9 +161,9 @@ const SCENES: Scene[] = [
       }
     }},
   { // 8 Austria wins, hop to Switzerland
-    bg: 'meadow', cx: 1250, dx: 60, draw(c, t) {
-      P.signpost(c, 830, 1700, [{label: 'SWITZERLAND', color: '#e8eef5', dir: 1}], 0.9);
-      P.flag(c, 'ch', 940, 1260, 0.75, t * 3);
+    bg: 'alps', cx: 1100, dx: 60, draw(c, t) {
+      P.signpost(c, 700, 1700, [{label: 'SWITZERLAND', color: '#e8eef5', dir: 1}], 0.8);
+      P.flag(c, 'ch', 920, 1060, 0.7, t * 3);
       const u = (t - LS(7)) / (LE(7) - LS(7));
       fig(c, 'roo', {mood: 'smug'}, 120 + 520 * u, GROUND, 620, {bob: hop(t, 0, 90)});
       fig(c, 'man', {...AUS, mood: 'happy', pose: 'cheer'}, 160, MID - 40, 380);
@@ -180,7 +180,7 @@ const SCENES: Scene[] = [
       counter(c, t, wt(8, 'three'), 370000, 'NUCLEAR BUNKERS');
     }},
   { // 10 nobody's home: kick open the National Bank, billions in gold
-    bg: 'meadow', cx: 1420, dx: -30, draw(c, t) {
+    bg: 'alps', cx: 1420, dx: -30, draw(c, t) {
       const kick = clamp((t - wt(9, 'kick')) / 0.5), g = wt(9, 'gold');
       P.bank(c, 600, 1560, 0.92, kick);
       if (t > g - 0.2) { P.goldPile(c, 690, 1770, 0.95 * pop(t, g - 0.2), 4); for (let i = 0; i < 8; i++) { const a = t * 3 + i; P.text(c, '✦', 690 + Math.cos(a * 1.3 + i) * 240, 1560 + Math.sin(a + i * 2) * 120, 50, '#fff7c2', null, 0); } }
@@ -195,7 +195,7 @@ const SCENES: Scene[] = [
       if (t > hc + 0.3) [700, 900].forEach((x, i) => fig(c, 'man', {shirt: ['#e4a83c', '#3b7dd8'][i], mood: 'happy', pose: 'cheer', look: -1}, x, GROUND, 520, {k: pop(t, hc + 0.3 + i * 0.12), bob: hop(t, i, 24)}));
     }},
   { // 12 every zoo kangaroo breaks out: Switzerland becomes New Outback
-    bg: 'meadow', cx: 980, dx: 20, draw(c, t) {
+    bg: 'alps', cx: 980, dx: 20, draw(c, t) {
       const open = ease((t - wt(11, 'breaks')) / 0.5);
       P.zooGate(c, 560, 1620, 0.85, open);
       for (let i = 0; i < 6; i++) {
@@ -237,19 +237,39 @@ const SCENES: Scene[] = [
     }},
 ];
 
+
+// ---- geography: where each line happens. Europe scenes get the inset map with the route so far. ----
+const CITY = {AT: [14.2, 47.6], CH: [8.2, 46.8], DE: [10.2, 51.2], DK: [9.5, 56.2]};
+const lerp2 = (a: number[], b: number[], u: number) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+function geography(c: C2, i: number, t: number, u: number, d: number) {
+  const tag = ({0: 'URUGUAY', 1: 'AUSTRALIA', 2: 'AUSTRALIA', 14: 'AUSTRALIA'} as any)[i];
+  if (tag) { P.placeTag(c, tag, 1040, 70); return; }
+  let lit = 'AT', roo = CITY.AT, trail = [CITY.AT];
+  const v = ease(u / Math.max(0.5, d * 0.8));
+  if (i === 3) { roo = CITY.AT; trail = [CITY.AT]; }
+  else if (i === 7) { const p = lerp2(CITY.AT, CITY.CH, v); lit = v > 0.6 ? 'CH' : 'AT'; roo = p; trail = [CITY.AT, p]; }
+  else if (i >= 8 && i <= 11) { lit = 'CH'; roo = CITY.CH; trail = [CITY.AT, CITY.CH]; }
+  else if (i === 12) { // heading north for Denmark, stopped in Germany
+    const p = lerp2(CITY.CH, CITY.DE, v); lit = v > 0.5 ? 'DE' : 'CH'; roo = p; trail = [CITY.AT, CITY.CH, p];
+    if (u < 1.2) { lit = 'DK'; }
+  } else if (i === 13) { lit = 'DE'; roo = CITY.DE; trail = [CITY.AT, CITY.CH, CITY.DE]; }
+  P.europeMap(c, 790, 70, 250, 172, lit, roo, trail, t, clamp(u / 0.25));
+}
+
 export function drawFrame(c: C2, t: number) {
   let i = L0.findLastIndex((s) => s <= t); if (i < 0) i = 0;
   const sc = SCENES[i], u = t - LS(i), d = LE(i) - LS(i);
   // backdrop: engine time stays inside the gust arc (no truck); window drifts for a slow 2.5D camera move
   const th = 4.3 + (u % 7) * 0.95;
   let kind = sc.bg;
-  if (i === 11 && t > wt(11, 'turning')) kind = 'outback';
+  if (i === 11 && t > wt(11, 'turning')) kind = 'outback';  // Switzerland turns into New Outback
   drawBackdrop(c, kind, th, sc.cx + (sc.dx ?? 0) * (u / d) * 2, 1 + 0.045 * ease(u / d));
   c.save(); sc.draw(c, t, u, d); c.restore();
   // cut flash: a quick white blink on each new line
   if (u < 0.08 && i > 0) { c.fillStyle = `rgba(255,255,255,${0.35 * (1 - u / 0.08)})`; c.fillRect(0, 0, 1080, 1920); }
   // part badge
   P.rrect(c, 44, 70, 210, 76, 38, 'rgba(18,18,20,.85)', 0); P.text(c, 'PART 2', 149, 109, 40, '#ffffff', null, 0);
+  geography(c, i, t, u, d);
   captions(c, t);
 }
 
