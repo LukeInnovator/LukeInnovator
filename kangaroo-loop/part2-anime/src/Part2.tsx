@@ -1,7 +1,8 @@
 // Kangaroo Loop Part 2: "You Survived Uruguay — Then Kangaroos Booked the Wrong Flight".
 // Painted anime backdrops (Code Frames engine) + flat ink characters + word-timed captions, on the voiceover's clock.
 import React, {useLayoutEffect, useRef} from 'react';
-import {AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {UY} from './uruguay';
 import {drawBackdrop} from './backdrops';
 import {drawPerson, drawRoo} from './characters';
 import * as P from './props';
@@ -74,10 +75,10 @@ LINES.forEach((line, li) => {
   }
 });
 CHUNKS.forEach((c, i) => { if (CHUNKS[i + 1] && CHUNKS[i + 1].s < c.e) c.e = CHUNKS[i + 1].s; c.e = Math.min(c.e, c.s + 1.6); });
-function captions(c: C2, t: number) {
+function captions(c: C2, t: number, y = 735) {
   const ch = CHUNKS.find((x) => t >= x.s && t < x.e); if (!ch) return;
   const k = 1 + 0.08 * Math.sin(Math.PI * clamp((t - ch.s) / 0.14));
-  c.save(); c.translate(540, 735); c.scale(k, k);
+  c.save(); c.translate(540, y); c.scale(k, k);
   c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 14; c.shadowOffsetY = 5;
   P.text(c, ch.text.replace(/—$/, ''), 0, 0, 60, '#ffffff', '#141210', 12);
   c.restore();
@@ -97,7 +98,7 @@ const SCENES: Scene[] = [
       c.save(); c.beginPath(); c.rect(0, 0, 1080, wy + 6 * Math.sin(t * 3)); c.clip();
       fig(c, 'roo', {mood: sink > 0.3 ? 'shock' : 'bored', pose: 'cheer'}, 840, wy + 160 + 230 * sink + 10 * Math.sin(t * 2.6), 330);
       c.restore();
-      fig(c, 'man', {hat: 'beret', shirt: '#cfd8e3', mood: 'smug', look: 1, extras: {mustache: true}}, 400, GROUND, 760, {bob: breathe(t)});
+      fig(c, 'man', {hat: 'beret', shirt: '#cfd8e3', mood: 'smug', look: 1, extras: {mustache: true}}, 400, GROUND, 560, {bob: breathe(t)});
     }},
   { // 2 the bad news: a kangaroo books a flight online
     bg: 'outback', cx: 1350, dx: 30, draw(c, t) {
@@ -256,6 +257,43 @@ function geography(c: C2, i: number, t: number, u: number, d: number) {
   P.europeMap(c, 790, 70, 250, 172, lit, roo, trail, t, clamp(u / 0.25));
 }
 
+
+// ---- opening split screen: big top panel = Part 1 chaos in Uruguay, small bottom panel = the survivor now ----
+export const SPLIT_Y = 1240;
+let off: HTMLCanvasElement | null = null;
+function uruguayChaos(c: C2, t: number) { // stand-in for the Part 1 footage when no clip is set
+  const sh = 9 * Math.sin(t * 37) * Math.sin(t * 11);
+  c.save(); c.beginPath(); c.rect(0, 0, 1080, SPLIT_Y); c.clip(); c.translate(sh, -560 + sh * 0.6);
+  drawBackdrop(c, 'beach', 4.3 + t * 0.95, 1180 - 40 * t, 1.06);
+  const G = 1760;
+  [[150, 0], [760, 1.7], [470, 3.1]].forEach(([x, ph], k) => {
+    const hit = Math.sin(t * 7 + ph) > 0.4;
+    fig(c, 'man', {hat: k === 1 ? 'cap' : 'beret', shirt: ['#cfd8e3', '#7fb3e6', '#e8e2d4'][k], mood: 'shock', pose: hit ? 'fight' : 'shrug'}, x + 70 * Math.sin(t * 2 + ph), G - (k === 2 ? 90 : 0), 430, {flip: k === 1});
+    fig(c, 'roo', {pose: 'fight', mood: 'angry', extras: {gloves: true}}, x + 210 + 50 * Math.sin(t * 4 + ph), G + 20 - (k === 2 ? 90 : 0), 520, {bob: hop(t, ph, 70), flip: true});
+    if (hit) { c.save(); c.translate(x + 120, G - 330); c.rotate(t * 3 + k); P.poly(c, Array.from({length: 16}, (_, j) => { const r = j % 2 ? 26 : 62; const a = (j / 16) * 6.283; return [r * Math.cos(a), r * Math.sin(a)]; }), '#ffd23f', 5); c.restore(); }
+  });
+  for (let j = 0; j < 9; j++) { const a = (t * 0.7 + j * 0.37) % 1; c.globalAlpha = 0.5 * (1 - a); c.beginPath(); c.arc(80 + j * 115, G - 20 - a * 160, 30 + a * 90, 0, 7); c.fillStyle = '#e9d9b6'; c.fill(); }
+  c.restore();
+}
+function splitOpening(c: C2, t: number) {
+  if (!off) { off = document.createElement('canvas'); off.width = 1080; off.height = 1920; }
+  const o = off.getContext('2d')!; o.setTransform(1, 0, 0, 1, 0, 0);
+  drawBackdrop(o, 'beach', 4.3 + t * 0.95, 1180 - 40 * t / 3, 1 + 0.045 * ease(t / 3));
+  o.save(); SCENES[0].draw(o, t, t, 3); o.restore();
+  c.clearRect(0, 0, 1080, 1920);
+  if (!UY.file) uruguayChaos(c, t);
+  else { c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(0, 0, 1080, SPLIT_Y); } // keep footage readable under the labels
+  c.drawImage(off, 0, 1110, 1080, 1920 - SPLIT_Y, 0, SPLIT_Y, 1080, 1920 - SPLIT_Y);
+  // seam + labels
+  c.fillStyle = '#ffffff'; c.fillRect(0, SPLIT_Y - 6, 1080, 12);
+  const k = pop(t, 0.05, 0.3);
+  c.save(); c.translate(940, 175); c.scale(k, k); c.rotate(-0.05);
+  P.rrect(c, -110, -38, 220, 76, 14, '#e0302b', 0); P.text(c, 'PART 1', 0, 2, 42, '#fff', null, 0); c.restore();
+  if (Math.floor(t * 2) % 2 === 0) { c.beginPath(); c.arc(70, 190, 14, 0, 7); c.fillStyle = '#e0302b'; c.fill(); }
+  P.text(c, 'URUGUAY', 98, 192, 38, '#ffffff', '#1d1b1a', 8, 900, 'left');
+  P.text(c, 'NOW', 1010, SPLIT_Y + 60, 34, '#ffe27a', '#1d1b1a', 8, 900, 'right');
+}
+
 export function drawFrame(c: C2, t: number) {
   let i = L0.findLastIndex((s) => s <= t); if (i < 0) i = 0;
   const sc = SCENES[i], u = t - LS(i), d = LE(i) - LS(i);
@@ -263,14 +301,17 @@ export function drawFrame(c: C2, t: number) {
   const th = 4.3 + (u % 7) * 0.95;
   let kind = sc.bg;
   if (i === 11 && t > wt(11, 'turning')) kind = 'outback';  // Switzerland turns into New Outback
-  drawBackdrop(c, kind, th, sc.cx + (sc.dx ?? 0) * (u / d) * 2, 1 + 0.045 * ease(u / d));
-  c.save(); sc.draw(c, t, u, d); c.restore();
+  if (i === 0) splitOpening(c, t);
+  else {
+    drawBackdrop(c, kind, th, sc.cx + (sc.dx ?? 0) * (u / d) * 2, 1 + 0.045 * ease(u / d));
+    c.save(); sc.draw(c, t, u, d); c.restore();
+  }
   // cut flash: a quick white blink on each new line
   if (u < 0.08 && i > 0) { c.fillStyle = `rgba(255,255,255,${0.35 * (1 - u / 0.08)})`; c.fillRect(0, 0, 1080, 1920); }
   // part badge
   P.rrect(c, 44, 70, 210, 76, 38, 'rgba(18,18,20,.85)', 0); P.text(c, 'PART 2', 149, 109, 40, '#ffffff', null, 0);
-  geography(c, i, t, u, d);
-  captions(c, t);
+  if (i > 0) geography(c, i, t, u, d);
+  captions(c, t, i === 0 ? SPLIT_Y : 735);
 }
 
 export const Part2: React.FC<{at?: number}> = ({at}) => {
@@ -279,7 +320,13 @@ export const Part2: React.FC<{at?: number}> = ({at}) => {
   useLayoutEffect(() => { const c = ref.current?.getContext('2d'); if (c) { c.setTransform(1, 0, 0, 1, 0, 0); drawFrame(c, at ?? frame / fps); } }, [frame, fps, at]);
   return (
     <AbsoluteFill style={{backgroundColor: '#000'}}>
-      <canvas ref={ref} width={1080} height={1920} style={{width: 1080, height: 1920}} />
+      {UY.file && at === undefined && (
+        <Sequence durationInFrames={Math.round(L0[1] * 30)}>
+          <OffthreadVideo src={staticFile(UY.file)} startFrom={Math.round(UY.start * 30)} muted
+            style={{position: 'absolute', left: 0, top: 0, width: 1080, height: SPLIT_Y, objectFit: 'cover', objectPosition: `50% ${UY.focusY}%`}} />
+        </Sequence>
+      )}
+      <canvas ref={ref} width={1080} height={1920} style={{position: 'absolute', width: 1080, height: 1920}} />
       {at === undefined && <Audio src={staticFile('part2-mix.wav')} />}
     </AbsoluteFill>
   );
