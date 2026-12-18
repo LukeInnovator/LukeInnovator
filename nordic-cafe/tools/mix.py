@@ -52,7 +52,7 @@ if os.path.exists('public/sfx/ambience.wav'):
   x, r = sf.read('public/sfx/ambience.wav', dtype='float64'); x = x.mean(1) if x.ndim > 1 else x
   x = np.interp(np.arange(int(len(x) * SR / r)) / SR, np.arange(len(x)) / r, x); amb = np.resize(x / max(1e-6, np.abs(x).max()) * 0.08, N)
 mix[:len(amb)] += amb[:N]
-for k in range(14): put(clink() * 0.12, 2.5 + k * 4.1 + rng.random())
+for k in range(14): put(clink() * 0.22, 2.5 + k * 4.1 + rng.random())
 # soft plucked loop (C – Am – F – G), quiet under the voice, from the café shot on
 bpm = 96; eighth = 60 / bpm / 2; chords = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]]
 t = BS[1]; k = 0
@@ -67,7 +67,7 @@ for tt in [BS[0] + 0.3, BS[0] + 0.5, wt(1, 'language'), wt(1, 'family'), wt(1, '
            wt(6, 'smiling'), wt(7, 'fifty'), BS[8], BS[8] + 0.5, BS[8] + 1.4, BS[8] + 2.3, BS[9] + 0.2, BS[10] + 0.1, wt(10, 'written'), wt(10, 'spoken'),
            wt(12, 'rolig'), wt(12, 'dane'), wt(13, 'frokost'), wt(13, 'eight'), BS[14] + 0.15, BS[14] + 0.4, BS[14] + 0.65, wt(14, 'norway'), BS[15], BS[15] + 0.6]:
   put(pop() * 0.3, tt)
-put(clink() * 0.5, wt(5, 'twins') + 0.1)
+put(clink() * 0.95, wt(5, "twins") + 0.1)
 put(register() * 0.35, BS[7] + 0.15)
 put(scratch() * 0.5, BS[11] - 0.05)
 for k in range(10): put(step() * 0.5, BS[9] + k * 0.13)
