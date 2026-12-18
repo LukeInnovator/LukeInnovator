@@ -25,6 +25,42 @@ export function nordicFlag(c: CanvasRenderingContext2D, x: number, y: number, w:
   c.fillStyle = col[1]!; c.fillRect(cx - cw / 2, y, cw, h); c.fillRect(x, y + h / 2 - cw / 2, w, cw);
   if (col[2]) { const iw = cw * 0.5; c.fillStyle = col[2]; c.fillRect(cx - iw / 2, y, iw, h); c.fillRect(x, y + h / 2 - iw / 2, w, iw); }
 }
+// grime/plaster detail: a light grey noise used as a colour map, tinted by each material's colour
+let _plaster: THREE.CanvasTexture | null = null;
+const plaster = () => _plaster ??= (() => { const tx = canvasTex(512, 512, (c) => {
+  c.fillStyle = '#f2f2f2'; c.fillRect(0, 0, 512, 512);
+  for (let k = 0; k < 14000; k++) { const v = 222 + Math.floor(hash(k) * 33); c.fillStyle = `rgba(${v},${v},${v},.35)`; c.fillRect(hash(k + 1) * 512, hash(k + 2) * 512, 1 + hash(k + 3) * 2, 1 + hash(k + 4) * 2); }
+  for (let k = 0; k < 40; k++) { const g = c.createRadialGradient(0, 0, 0, 0, 0, 60); g.addColorStop(0, 'rgba(120,110,100,.08)'); g.addColorStop(1, 'rgba(120,110,100,0)');
+    c.save(); c.translate(hash(k + 7) * 512, hash(k + 8) * 512); c.scale(1, 2.5); c.fillStyle = g; c.fillRect(-60, -60, 120, 120); c.restore(); }
+}); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return tx; })();
+let _cobble: THREE.CanvasTexture | null = null;
+const cobble = () => _cobble ??= (() => { const tx = canvasTex(512, 512, (c) => {
+  c.fillStyle = '#5d574f'; c.fillRect(0, 0, 512, 512);
+  for (let r = 0; r < 16; r++) for (let q = 0; q < 10; q++) { const x = q * 52 + (r % 2) * 26 + hash(r * 31 + q) * 6, y = r * 32 + hash(r * 17 + q) * 4, v = 150 + Math.floor(hash(r * 7 + q * 3) * 60);
+    c.fillStyle = `rgb(${v},${v - 6},${v - 14})`; c.beginPath(); c.roundRect(x + 3, y + 3, 46, 26, 9); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.roundRect(x + 7, y + 5, 30, 8, 4); c.fill(); }
+}); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(3, 120); return tx; })();
+// gentle ripples for the canal, as a normal map
+let _ripple: THREE.CanvasTexture | null = null;
+const ripple = () => _ripple ??= (() => { const N = 256; const cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d')!; const img = c.createImageData(N, N);
+  const h = (x: number, y: number) => Math.sin(x * 0.11 + Math.sin(y * 0.05) * 2) + 0.6 * Math.sin(y * 0.17 + x * 0.03) + 0.4 * Math.sin((x + y) * 0.23);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx = h(x + 1, y) - h(x - 1, y), dy = h(x, y + 1) - h(x, y - 1), i = (y * N + x) * 4;
+    img.data[i] = 128 + dx * 40; img.data[i + 1] = 128 + dy * 40; img.data[i + 2] = 255; img.data[i + 3] = 255; }
+  c.putImageData(img, 0, 0); const tx = new THREE.CanvasTexture(cv); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(3, 30); return tx; })();
+// sky dome: overcast for the rain, blue with soft clouds after it
+function Sky({mode}: {mode: Weather}) {
+  const tex = useMemo(() => canvasTex(1024, 512, (c) => {
+    const g = c.createLinearGradient(0, 0, 0, 512);
+    if (mode === 'rain') { g.addColorStop(0, '#5f6b76'); g.addColorStop(0.55, '#8995a0'); g.addColorStop(1, '#a3adb6'); }
+    else { g.addColorStop(0, '#3f8fd6'); g.addColorStop(0.55, '#8fc9ef'); g.addColorStop(1, '#e6f3f8'); }
+    c.fillStyle = g; c.fillRect(0, 0, 1024, 512);
+    for (let k = 0; k < (mode === 'rain' ? 70 : 26); k++) { const x = hash(k) * 1024, y = 60 + hash(k + 50) * (mode === 'rain' ? 230 : 180), r = 40 + hash(k + 90) * 90;
+      for (let j = 0; j < 7; j++) { const cg = c.createRadialGradient(x + j * r * 0.35, y - Math.sin(j) * r * 0.2, 0, x + j * r * 0.35, y - Math.sin(j) * r * 0.2, r * 0.6);
+        const col = mode === 'rain' ? `rgba(${70 + j * 4},${78 + j * 4},${88 + j * 4},.55)` : 'rgba(255,255,255,.75)'; cg.addColorStop(0, col); cg.addColorStop(1, col.replace(/[\d.]+\)$/, '0)'));
+        c.fillStyle = cg; c.fillRect(x + j * r * 0.35 - r, y - r, r * 2, r * 2); } }
+  }), [mode]);
+  return <mesh><sphereGeometry args={[150, 48, 24, 0, Math.PI * 2, 0, Math.PI / 1.8]} /><meshBasicMaterial map={tex} side={THREE.BackSide} fog={false} toneMapped={false} /></mesh>;
+}
 const font = (px: number, wgt = 900) => `${wgt} ${px}px Inter, "DejaVu Sans", Arial, sans-serif`;
 
 // ---------- small building blocks ----------
@@ -57,7 +93,7 @@ function House({x, z, w, h, col, face, sign, lit, seed}: {x: number; z: number; 
   for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) wins.push([face * (d / 2 + 0.01), 1.9 + r * 1.15, -w / 2 + (k + 0.5) * (w / cols)]);
   return (
     <group position={[x, 0, z]}>
-      <Box p={[0, h / 2, 0]} s={[d, h, w]} c={col} />
+      <mesh position={[0, h / 2, 0]} castShadow receiveShadow><boxGeometry args={[d, h, w]} /><meshStandardMaterial color={col} map={plaster()} roughness={0.85} /></mesh>
       <mesh position={[-0, h, w / 2 + 0.02]} rotation={[0, 0, 0]} castShadow>
         <extrudeGeometry args={[roof, {depth: w + 0.04, bevelEnabled: false}]} />
         <meshStandardMaterial color="#8c3b2a" roughness={0.9} />
@@ -112,16 +148,17 @@ function Nyhavn({t, mode}: {t: number; mode: Weather}) {
   return (
     <group position={NV}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, -5]} receiveShadow><planeGeometry args={[6.4, 80]} />
-        <meshStandardMaterial color={rain ? '#22404c' : '#2f6f86'} roughness={rain ? 0.05 : 0.1} metalness={0.5} /></mesh>
+        <meshStandardMaterial color={rain ? '#22404c' : '#2f6f86'} roughness={rain ? 0.05 : 0.1} metalness={0.5} normalMap={ripple()} normalScale={new THREE.Vector2(0.35, 0.35)} /></mesh>
       {/* wet cobbled quays: dark and glossy in the rain, still shiny in the morning sun */}
       {[-1, 1].map((s) => <mesh key={s} position={[s * 3.7, -0.05, -5]} receiveShadow castShadow={false}><boxGeometry args={[1.6, 0.5, 80]} />
-        <meshStandardMaterial color={rain ? '#7a7469' : '#a9a191'} roughness={rain ? 0.18 : 0.3} metalness={rain ? 0.45 : 0.3} /></mesh>)}
+        <meshStandardMaterial color={rain ? '#9a958c' : '#d6d0c4'} map={cobble()} roughness={rain ? 0.2 : 0.35} metalness={rain ? 0.4 : 0.2} /></mesh>)}
       {[[-3.4, 4], [-3.9, -1.5], [3.5, 7], [3.8, -6], [-3.6, -9], [3.4, 13], [-3.8, 11]].map(([x, z], i) => (
-        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.205, z]} scale={[1, 0.6 + hash(i) * 0.5, 1]}><circleGeometry args={[0.45 + hash(i + 9) * 0.3, 32]} />
-          <meshStandardMaterial color={rain ? '#4a5660' : '#a9cfe2'} roughness={0.03} metalness={rain ? 0.8 : 0.35} /></mesh>))}
+        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.205, z]} scale={[1, 0.6 + hash(i) * 0.5, 1]}><circleGeometry args={[0.3 + hash(i + 9) * 0.2, 32]} />
+          <meshStandardMaterial color={rain ? '#5d5a55' : '#b9c3c8'} roughness={0.04} metalness={rain ? 0.6 : 0.3} transparent opacity={0.75} /></mesh>))}
       {houses.map((h, i) => <House key={i} {...h} lit={rain} seed={i} />)}
       <XmasLights houses={houses} />
       <XmasTree p={[3.6, 0.2, -2.5]} s={1} />
+      <Sky mode={mode} />
       {rain ? <Rain t={t} /> : <SunSky />}
       {[[-1.9, -0.15, 8], [1.8, -0.15, 1], [-1.8, -0.15, -7], [1.9, -0.15, -14], [-1.9, -0.15, -22]].map((p, i) => <Boat key={i} p={p as V3} col={['#f4f1ea', '#2b4c7e', '#c33c2f', '#f2d16b', '#ffffff'][i]} t={t} ph={i} />)}
     </group>
@@ -229,7 +266,7 @@ function Cafe({t, mode}: {t: number; mode: Weather}) {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[9, 9]} /><meshStandardMaterial map={floor} roughness={0.7} /></mesh>
       {/* back wall with a big window onto Nyhavn */}
-      <Box p={[0, 2, -2.4]} s={[9, 4, 0.1]} c="#e9e2d3" cast={false} />
+      <mesh position={[0, 2, -2.4]} receiveShadow><boxGeometry args={[9, 4, 0.1]} /><meshStandardMaterial color="#efe6d4" map={plaster()} roughness={0.9} /></mesh>
       <mesh position={[0.8, 1.75, -2.34]}><planeGeometry args={[2.8, 1.5]} /><meshBasicMaterial map={view} toneMapped={false} /></mesh>
       {[[0.8, 2.52, 3, 0.08], [0.8, 0.98, 3, 0.08], [-0.62, 1.75, 0.08, 1.6], [2.22, 1.75, 0.08, 1.6], [0.8, 1.75, 0.06, 1.5]].map(([x, y, w, h], i) => <Box key={i} p={[x, y, -2.32]} s={[w, h, 0.06]} c="#f7f3ea" cast={false} />)}
       <Box p={[-4.4, 2, 0]} s={[0.1, 4, 9]} c="#d8cdb8" cast={false} />
@@ -427,8 +464,7 @@ const MORNING_SHOT: [V3, V3, V3, V3] = [add(NV, [-1.6, 1.3, 7.5]), add(NV, [-3.4
 const PUNCH = [wt(5, 'twins'), wt(7, 'fifty'), wt(8, 'twenties'), wt(10, 'legs'), BS(11) + 0.05, wt(12, 'calm'), wt(13, 'lunch', 1), wt(14, 'support')];
 const hop = (t: number, t0: number, h = 0.14, d = 0.38) => (t > t0 && t < t0 + d ? h * Math.sin((Math.PI * (t - t0)) / d) : 0);
 const up = (p: V3, y: number): V3 => [p[0], p[1] + y, p[2]];
-function CameraRig({t}: {t: number}) {
-  const {camera} = useThree();
+export function camAt(t: number): {p: V3; l: V3} {
   const i = beatAt(t), u = ease((t - BS(i)) / (BE(i) - BS(i)));
   const morning = isMorning(t);
   const [p0, l0, p1, l1] = morning ? MORNING_SHOT : SHOTS[i];
@@ -440,6 +476,11 @@ function CameraRig({t}: {t: number}) {
   // handheld drift so no shot sits still
   if (i > 0 && !morning) p = [p[0] + 0.03 * Math.sin(t * 0.9) + 0.012 * Math.sin(t * 2.3), p[1] + 0.02 * Math.sin(t * 1.3 + 1), p[2]];
   if (i === 11) { const k = Math.sin(t * 60) * 0.01; p = [p[0] + k, p[1], p[2]]; } // record-scratch shake
+  return {p, l};
+}
+function CameraRig({t}: {t: number}) {
+  const {camera} = useThree();
+  const {p, l} = camAt(t);
   camera.position.set(...p); camera.lookAt(...l); camera.updateProjectionMatrix();
   return null;
 }
@@ -452,7 +493,7 @@ export function World({t}: {t: number}) {
   const mode: Weather = i < 13 ? 'rain' : 'sun';
   const {scene, gl} = useThree();
   const env = useMemo(() => { const pm = new THREE.PMREMGenerator(gl); const tx = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); return tx; }, [gl]);
-  scene.environment = inNyhavn ? env : null; (scene as any).environmentIntensity = mode === 'rain' ? 0.35 : 0.7;
+  scene.environment = env; (scene as any).environmentIntensity = !inNyhavn ? 0.25 : mode === 'rain' ? 0.35 : 0.7;
   const danePos: V3 = [-0.95, 0, 0.15], swePos: V3 = [0.95, 0, 0.15], norSeat: V3 = [0, 0, -0.98];
   // talking mouths follow the narration while that person "speaks"
   const yap = (a: number, b: number) => (t > a && t < b ? 0.5 + 0.5 * Math.sin(t * 22) : 0);
@@ -482,7 +523,7 @@ export function World({t}: {t: number}) {
       {inNyhavn && <fog attach="fog" args={mode === 'rain' ? ['#87939e', 14, 55] : ['#d6ecf6', 30, 90]} />}
       <hemisphereLight args={inNyhavn && mode === 'rain' ? ['#c3cfdb', '#3d3a36', 0.8] : ['#fff6e8', '#6b5240', 1.25]} />
       <directionalLight position={inNyhavn ? (mode === 'rain' ? [NV[0] + 12, 20, NV[2] + 10] : [NV[0] - 9, 11, NV[2] - 26]) : [3, 6, 4]} target-position={inNyhavn ? NV : [0, 0, 0]} intensity={inNyhavn ? (mode === 'rain' ? 0.7 : 3.2) : 1.5} color={inNyhavn && mode === 'rain' ? '#c9d6e2' : '#fff1d6'} castShadow
-        shadow-mapSize={[1024, 1024]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12} shadow-bias={-0.0005} />
+        shadow-mapSize={[2048, 2048]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12} shadow-bias={-0.0005} />
       <CameraRig t={t} />
       {inNyhavn ? <>
         <Nyhavn t={t} mode={mode} />
