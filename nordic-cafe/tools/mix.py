@@ -88,6 +88,28 @@ for h in [wt(5, 'twins'), wt(12, 'fun'), wt(14, 'family'), wt(14, 'support')]: p
 put(hiss() * 0.18, BS[1] + 0.4); put(rustle() * 0.35, BS[2] + 0.05); put(bell() * 0.3, BS[9] - 0.1)
 put(coin() * 0.4, wt(7, 'fifty') + 0.05); put(riser() * 0.25, BS[11] - 0.9)
 put(snore() * 0.3, wt(13, 'breakfast') + 0.6)
+# weather + Christmas: rain on the street (beat 0), muffled rain heard in the café, birds and wet footsteps next morning, sleigh bells
+MS, ME = BS[13], wt(13, 'norwegian')
+def lowpass(x, hz): X = np.fft.rfft(x); X[np.fft.rfftfreq(len(x), 1 / SR) > hz] = 0; return np.fft.irfft(X, len(x))
+def rain(d, loud):
+  x = noise(d, 300, 9000) * 0.9
+  for k in range(int(d * 140)): i = int(rng.random() * (len(x) - 600)); x[i:i + 600] += noise(0.0125, 2500, 9000) * env(600, 0.0003, 0.002) * (0.6 + rng.random())
+  return x if loud else lowpass(x, 900) * 1.6
+def fade(x, a=0.3, b=0.3): n = len(x); e = np.ones(n); ia, ib = int(a * SR), int(b * SR); e[:ia] = np.linspace(0, 1, ia); e[n - ib:] = np.linspace(1, 0, ib); return x * e
+put(fade(rain(BS[1] + 0.1, True), 0.05, 0.12) * 0.32, 0)
+put(fade(rain(MS - BS[1], False), 0.1, 0.1) * 0.12, BS[1])
+put(fade(rain(DUR - ME, False), 0.1, 0.5) * 0.05, ME)   # it is dry now, just a hint of drips
+def chirp():
+  n = int(0.16 * SR); t = np.arange(n) / SR; f = 3200 + 1400 * np.sin(2 * np.pi * 14 * t) + 2500 * t; return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / t[-1]) ** 2
+for k in range(9): put(chirp() * 0.12, MS + 0.15 + k * 0.33 + 0.1 * rng.random())
+def wetstep(): a = step().copy(); a[:int(0.08 * SR)] += noise(0.08, 1500, 6000) * env(int(0.08 * SR), 0.001, 0.02) * 0.8; return a
+for k in range(int((ME - MS) / 0.35)): put(wetstep() * 0.4, MS + 0.2 + k * 0.35)
+put(whoosh() * 0.25, ME - 0.15)
+def jingle(): return sum(noise(0.25, 5000, 12000) * env(int(0.25 * SR), 0.001, 0.05 + 0.03 * j) * (0.6 + 0.4 * rng.random()) for j in range(3)) + 0.3 * sum(tone(f, 0.25, 0.08) for f in [4186, 5274])
+q = 60 / 96; tt = BS[1]
+while tt < DUR - 0.5: put(jingle() * (0.07 if int(round((tt - BS[1]) / q)) % 2 else 0.04), tt); tt += q
 # duck the bed under the voice a little, then normalise
+V = np.zeros(N); V[:len(vo)] = vo[:N]
+mix = V + (mix - V) * 0.4   # keep music + SFX well under the voice
 mix = mix / max(1e-6, np.abs(mix).max()) * 0.95
 sf.write('public/mix.wav', mix.astype(np.float32), SR); print('ok', round(DUR, 2))

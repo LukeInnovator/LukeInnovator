@@ -3,9 +3,12 @@
 import React, {useMemo} from 'react';
 import * as THREE from 'three';
 import {useThree} from '@react-three/fiber';
-import {B, BS, BE, beatAt, clamp, ease, back, wt} from './timeline';
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+import {B, BS, BE, beatAt, clamp, ease, back, wt, isMorning, MORNING_END} from './timeline';
 
 type V3 = [number, number, number];
+type Weather = 'rain' | 'sun';
+const hash = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 const NV: V3 = [0, 0, -80]; // Nyhavn sits away from the café set
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const lerp3 = (a: V3, b: V3, u: number): V3 => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
@@ -46,7 +49,7 @@ const Ball: React.FC<{p: V3; r: number; c: string; s?: V3; rough?: number}> = ({
 
 // ---------- Nyhavn ----------
 const HOUSE_COLS = ['#e7a33e', '#c9473a', '#2f6f9f', '#f2d16b', '#78a86f', '#d9774a', '#f0e6cf', '#b8463c', '#4d8fb5', '#e9c46a'];
-function House({x, z, w, h, col, face, sign}: {x: number; z: number; w: number; h: number; col: string; face: 1 | -1; sign?: boolean}) {
+function House({x, z, w, h, col, face, sign, lit, seed}: {x: number; z: number; w: number; h: number; col: string; face: 1 | -1; sign?: boolean; lit: boolean; seed: number}) {
   const d = 3;
   const roof = useMemo(() => { const s = new THREE.Shape(); s.moveTo(-d / 2, 0); s.lineTo(0, 1.4); s.lineTo(d / 2, 0); s.closePath(); return s; }, []);
   const wins: V3[] = [];
@@ -62,12 +65,19 @@ function House({x, z, w, h, col, face, sign}: {x: number; z: number; w: number; 
       {wins.map((p, i) => (
         <group key={i} position={p} rotation={[0, (face * Math.PI) / 2, 0]}>
           <mesh position={[0, 0, 0.005]}><planeGeometry args={[0.46, 0.66]} /><meshStandardMaterial color="#f7f3ea" /></mesh>
-          <mesh position={[0, 0, 0.012]}><planeGeometry args={[0.36, 0.54]} /><meshStandardMaterial color="#27333d" roughness={0.2} metalness={0.3} /></mesh>
+          <mesh position={[0, 0, 0.012]}><planeGeometry args={[0.36, 0.54]} />{lit && hash(seed * 31 + i) > 0.35
+            ? <meshStandardMaterial color="#ffcf80" emissive="#ffb54d" emissiveIntensity={1.4} />
+            : <meshStandardMaterial color="#27333d" roughness={0.08} metalness={0.6} />}</mesh>
         </group>
       ))}
       <group position={[face * (d / 2 + 0.01), 0, 0]} rotation={[0, (face * Math.PI) / 2, 0]}>
         <mesh position={[0, 0.65, 0.01]}><planeGeometry args={[0.7, 1.3]} /><meshStandardMaterial color={sign ? '#3b2a1f' : '#5a4636'} /></mesh>
         {sign && <SignBoard />}
+        {sign && <group position={[0, 1.02, 0.07]}>{/* Christmas wreath on the café door */}
+          <mesh><torusGeometry args={[0.2, 0.06, 12, 32]} /><meshStandardMaterial color="#1e5a32" roughness={0.9} /></mesh>
+          {[0, 1, 2, 3, 4, 5].map((k) => <Ball key={k} p={[0.2 * Math.cos(k * 1.05), 0.2 * Math.sin(k * 1.05), 0.05]} r={0.025} c="#d62828" />)}
+          <Ball p={[0, -0.21, 0.06]} r={0.05} c="#c1121f" s={[1.6, 1, 0.6]} />
+        </group>}
       </group>
     </group>
   );
@@ -89,7 +99,7 @@ function Boat({p, col, t, ph}: {p: V3; col: string; t: number; ph: number}) {
     </group>
   );
 }
-function Nyhavn({t}: {t: number}) {
+function Nyhavn({t, mode}: {t: number; mode: Weather}) {
   const houses = useMemo(() => {
     const out: {x: number; z: number; w: number; h: number; col: string; face: 1 | -1; sign?: boolean}[] = [];
     [-1, 1].forEach((side) => { let z = 26; let k = side > 0 ? 3 : 0;
@@ -98,30 +108,122 @@ function Nyhavn({t}: {t: number}) {
         z -= w + 0.02; k++; } });
     return out;
   }, []);
+  const rain = mode === 'rain';
   return (
     <group position={NV}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, -5]} receiveShadow><planeGeometry args={[6.4, 80]} /><meshStandardMaterial color="#2f6f86" roughness={0.15} metalness={0.2} /></mesh>
-      {[-1, 1].map((s) => <Box key={s} p={[s * 3.7, -0.05, -5]} s={[1.6, 0.5, 80]} c="#b9b1a3" cast={false} />)}
-      {houses.map((h, i) => <House key={i} {...h} />)}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, -5]} receiveShadow><planeGeometry args={[6.4, 80]} />
+        <meshStandardMaterial color={rain ? '#22404c' : '#2f6f86'} roughness={rain ? 0.05 : 0.1} metalness={0.5} /></mesh>
+      {/* wet cobbled quays: dark and glossy in the rain, still shiny in the morning sun */}
+      {[-1, 1].map((s) => <mesh key={s} position={[s * 3.7, -0.05, -5]} receiveShadow castShadow={false}><boxGeometry args={[1.6, 0.5, 80]} />
+        <meshStandardMaterial color={rain ? '#7a7469' : '#a9a191'} roughness={rain ? 0.18 : 0.3} metalness={rain ? 0.45 : 0.3} /></mesh>)}
+      {[[-3.4, 4], [-3.9, -1.5], [3.5, 7], [3.8, -6], [-3.6, -9], [3.4, 13], [-3.8, 11]].map(([x, z], i) => (
+        <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.205, z]} scale={[1, 0.6 + hash(i) * 0.5, 1]}><circleGeometry args={[0.45 + hash(i + 9) * 0.3, 32]} />
+          <meshStandardMaterial color={rain ? '#4a5660' : '#a9cfe2'} roughness={0.03} metalness={rain ? 0.8 : 0.35} /></mesh>))}
+      {houses.map((h, i) => <House key={i} {...h} lit={rain} seed={i} />)}
+      <XmasLights houses={houses} />
+      <XmasTree p={[3.6, 0.2, -2.5]} s={1} />
+      {rain ? <Rain t={t} /> : <SunSky />}
       {[[-1.9, -0.15, 8], [1.8, -0.15, 1], [-1.8, -0.15, -7], [1.9, -0.15, -14], [-1.9, -0.15, -22]].map((p, i) => <Boat key={i} p={p as V3} col={['#f4f1ea', '#2b4c7e', '#c33c2f', '#f2d16b', '#ffffff'][i]} t={t} ph={i} />)}
     </group>
   );
 }
 
+
+// ---------- weather + Christmas ----------
+const BULB_COLS = ['#ffd98a', '#ff4d4d', '#ffd98a', '#4dd27a', '#ffd98a', '#ffb347'].map((c) => new THREE.Color(c));
+function Bulbs({pts, r = 0.045}: {pts: V3[]; r?: number}) {
+  const mesh = useMemo(() => {
+    const m = new THREE.InstancedMesh(new THREE.SphereGeometry(r, 10, 8), new THREE.MeshBasicMaterial({toneMapped: false}), pts.length);
+    const o = new THREE.Object3D();
+    pts.forEach((p, i) => { o.position.set(...p); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, BULB_COLS[i % BULB_COLS.length].clone().multiplyScalar(1.6)); });
+    m.instanceMatrix.needsUpdate = true; return m;
+  }, [pts, r]);
+  return <primitive object={mesh} />;
+}
+function XmasLights({houses}: {houses: {x: number; z: number; w: number; h: number; face: 1 | -1}[]}) {
+  const pts = useMemo(() => {
+    const out: V3[] = [];
+    houses.forEach((h) => { for (let z = -h.w / 2 + 0.1; z < h.w / 2; z += 0.22) out.push([h.x + h.face * 1.56, h.h - 0.12 + 0.05 * Math.sin(z * 9), h.z + z]); });
+    [16, 8, 0, -8, -16].forEach((z) => { for (let k = 0; k <= 30; k++) { const x = -5 + (10 * k) / 30; out.push([x, 4.4 - 1.0 * (1 - (x / 5) ** 2), z]); } }); // strands over the canal
+    return out;
+  }, [houses]);
+  return <Bulbs pts={pts} />;
+}
+function XmasTree({p, s}: {p: V3; s: number}) {
+  const pts = useMemo(() => { const out: V3[] = []; for (let k = 0; k < 90; k++) { const y = 0.5 + (k / 90) * 3.1, rr = 1.25 * (1 - (y - 0.4) / 3.5) + 0.06, a = k * 2.4;
+    out.push([rr * Math.cos(a), y, rr * Math.sin(a)]); } return out; }, []);
+  return (
+    <group position={p} scale={s}>
+      <Cyl p={[0, 0.25, 0]} r={0.12} h={0.5} c="#5a3a22" />
+      {[0, 1, 2, 3].map((k) => <mesh key={k} position={[0, 1.0 + k * 0.75, 0]} castShadow><coneGeometry args={[1.3 - k * 0.27, 1.3, 24]} /><meshStandardMaterial color={k % 2 ? '#1b5e3b' : '#17502f'} roughness={0.9} /></mesh>)}
+      <mesh position={[0, 3.95, 0]} rotation={[0, 0, Math.PI / 10]}><octahedronGeometry args={[0.2, 0]} /><meshBasicMaterial color="#ffd23f" toneMapped={false} /></mesh>
+      <Bulbs pts={pts} r={0.05} />
+    </group>
+  );
+}
+// rain: thin streaks falling through the street, and rings where drops hit the canal
+function Rain({t}: {t: number}) {
+  const N = 2200, R = 260;
+  const seeds = useMemo(() => Array.from({length: N}, (_, i) => [hash(i) * 14 - 7, hash(i + 1e4) * 13, hash(i + 2e4) * 44 - 14] as V3), []);
+  const drops = useMemo(() => { const m = new THREE.InstancedMesh(new THREE.BoxGeometry(0.012, 0.42, 0.012),
+    new THREE.MeshBasicMaterial({color: '#dfe7ee', transparent: true, opacity: 0.42, depthWrite: false}), N); m.frustumCulled = false; return m; }, []);
+  const rings = useMemo(() => { const m = new THREE.InstancedMesh(new THREE.RingGeometry(0.85, 1, 24),
+    new THREE.MeshBasicMaterial({color: '#cfe0ea', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide}), R); m.frustumCulled = false; return m; }, []);
+  const o = new THREE.Object3D();
+  seeds.forEach(([x, y, z], i) => { const yy = 13 - ((13 - y + t * 11) % 13); o.position.set(x + (13 - yy) * 0.06, yy, z); o.rotation.set(0, 0, 0.06); o.scale.set(1, 1, 1); o.updateMatrix(); drops.setMatrixAt(i, o.matrix); });
+  drops.instanceMatrix.needsUpdate = true;
+  for (let i = 0; i < R; i++) { const ph = (t * 1.7 + hash(i + 5e4)) % 1, rs = 0.03 + 0.13 * ph;
+    o.position.set(hash(i + 6e4) * 6 - 3, -0.29, hash(i + 7e4) * 44 - 14); o.rotation.set(-Math.PI / 2, 0, 0); o.scale.set(ph < 0.85 ? rs : 0.0001, ph < 0.85 ? rs : 0.0001, 1); o.updateMatrix(); rings.setMatrixAt(i, o.matrix); }
+  rings.instanceMatrix.needsUpdate = true;
+  return <><primitive object={drops} /><primitive object={rings} /></>;
+}
+// after the rain: low sun and a rainbow over the harbour
+function SunSky() {
+  const cols = ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#32ade6', '#5856d6', '#af52de'];
+  return (
+    <group>
+      <mesh position={[-14, 16, -58]}><circleGeometry args={[3.2, 48]} /><meshBasicMaterial color="#fff4cf" toneMapped={false} fog={false} /></mesh>
+      <mesh position={[-14, 16, -58.1]}><circleGeometry args={[8, 48]} /><meshBasicMaterial color="#fff0b8" transparent opacity={0.25} toneMapped={false} fog={false} depthWrite={false} /></mesh>
+      {cols.map((c, k) => <mesh key={k} position={[6, -4, -62]}><torusGeometry args={[30 - k * 0.7, 0.36, 8, 96, Math.PI]} />
+        <meshBasicMaterial color={c} transparent opacity={0.28} fog={false} depthWrite={false} /></mesh>)}
+    </group>
+  );
+}
+// café Christmas bits: a small tree, lights along the window, an advent candle
+function CafeXmas({t}: {t: number}) {
+  const win = useMemo(() => { const out: V3[] = []; for (let k = 0; k <= 26; k++) { const x = -0.62 + (2.84 * k) / 26; out.push([x, 2.6 - 0.12 * Math.sin((Math.PI * k) / 26), -2.28]); } return out; }, []);
+  const flick = 1 + 0.12 * Math.sin(t * 23) + 0.08 * Math.sin(t * 37);
+  return (
+    <group>
+      <XmasTree p={[3.3, 0, -1.6]} s={0.42} />
+      <Bulbs pts={win} r={0.035} />
+      <group position={[0.32, 0.77, -0.25]}>
+        <Cyl p={[0, 0.02, 0]} r={0.09} h={0.04} c="#1e5a32" />
+        <Cyl p={[0, 0.12, 0]} r={0.035} h={0.18} c="#c1121f" />
+        <mesh position={[0, 0.235, 0]} scale={[1, flick, 1]}><sphereGeometry args={[0.018, 12, 10]} /><meshBasicMaterial color="#ffcc55" toneMapped={false} /></mesh>
+        <pointLight position={[0, 0.3, 0]} intensity={0.25 * flick} distance={1.5} color="#ffb347" />
+      </group>
+    </group>
+  );
+}
+
 // ---------- the café ----------
-function Cafe({t}: {t: number}) {
+function Cafe({t, mode}: {t: number; mode: Weather}) {
   const floor = useMemo(() => canvasTex(1024, 1024, (c) => {
     for (let i = 0; i < 16; i++) { c.fillStyle = i % 2 ? '#a8774e' : '#b5845a'; c.fillRect(0, i * 64, 1024, 64); c.fillStyle = 'rgba(60,35,20,.35)'; c.fillRect(0, i * 64, 1024, 3);
       for (let k = 0; k < 3; k++) c.fillRect(((i * 397 + k * 331) % 1024), i * 64, 3, 64); }
   }), []);
   const view = useMemo(() => canvasTex(1024, 512, (c) => { // Nyhavn through the window
-    const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#9fd0ef'); g.addColorStop(1, '#e8f3f7'); c.fillStyle = g; c.fillRect(0, 0, 1024, 512);
+    const g = c.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, mode === 'rain' ? '#7d8a96' : '#9fd0ef'); g.addColorStop(1, mode === 'rain' ? '#b4bec7' : '#e8f3f7'); c.fillStyle = g; c.fillRect(0, 0, 1024, 512);
     let x = -20; let k = 0; while (x < 1024) { const w = 90 + (k * 37) % 50, h = 250 + (k * 53) % 120; c.fillStyle = HOUSE_COLS[k % HOUSE_COLS.length]; c.fillRect(x, 512 - h, w, h);
       c.fillStyle = '#8c3b2a'; c.beginPath(); c.moveTo(x, 512 - h); c.lineTo(x + w / 2, 512 - h - 50); c.lineTo(x + w, 512 - h); c.fill();
       c.fillStyle = '#f7f3ea'; for (let r = 0; r < 3; r++) for (let q = 0; q < 2; q++) c.fillRect(x + 18 + q * (w - 50), 512 - h + 30 + r * 70, 22, 34);
       x += w; k++; }
-    c.fillStyle = '#2f6f86'; c.fillRect(0, 470, 1024, 42);
-  }), []);
+    c.fillStyle = mode === 'rain' ? '#294a57' : '#2f6f86'; c.fillRect(0, 470, 1024, 42);
+    for (let k = 0; k < 90; k++) { c.fillStyle = ['#ffd98a', '#ff4d4d', '#4dd27a'][k % 3]; c.beginPath(); c.arc(k * 11.6, 150 + 30 * Math.sin(k * 0.27), 4, 0, 7); c.fill(); }
+    if (mode === 'rain') { c.strokeStyle = 'rgba(235,242,248,.45)'; c.lineWidth = 2; for (let k = 0; k < 260; k++) { const x = hash(k) * 1024, y = hash(k + 99) * 512; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 3, y + 26); c.stroke(); } }
+    else { c.fillStyle = 'rgba(255,244,200,.85)'; c.beginPath(); c.arc(140, 80, 46, 0, 7); c.fill(); }
+  }), [mode]);
   const lampOn = 1;
   return (
     <group>
@@ -141,11 +243,7 @@ function Cafe({t}: {t: number}) {
         <Box p={[-0.3, 1.3, -0.05]} s={[0.55, 0.5, 0.4]} c="#b7bcc2" />
         <Cyl p={[0.4, 1.17, 0]} r={0.06} h={0.24} c="#f4f1ea" />
       </group>
-      {/* plant */}
-      <group position={[3.4, 0, -1.7]}>
-        <Cyl p={[0, 0.25, 0]} r={0.22} r2={0.17} h={0.5} c="#c56b3f" />
-        {[0, 1, 2, 3, 4].map((k) => <Ball key={k} p={[0.18 * Math.cos(k * 1.3), 0.75 + 0.08 * k, 0.18 * Math.sin(k * 1.3)]} r={0.26} c="#4f8a4b" />)}
-      </group>
+      <CafeXmas t={t} />
       {/* pendant lamp */}
       <Cyl p={[0, 3.2, 0]} r={0.01} h={1.2} c="#222" />
       <mesh position={[0, 2.55, 0]}><coneGeometry args={[0.35, 0.3, 32, 1, true]} /><meshStandardMaterial color="#e2b13c" side={THREE.DoubleSide} emissive="#e2b13c" emissiveIntensity={0.15} /></mesh>
@@ -169,25 +267,29 @@ function Chair({p, ry}: {p: V3; ry: number}) {
 
 // ---------- a seated Scandinavian ----------
 type Mood = 'bored' | 'smile' | 'shock' | 'sleep';
-type PersonP = {p: V3; ry: number; sweater: string; trim: string; hat?: string; scarf?: string; mood: Mood; talk?: number; nod?: number; spin?: number; headset?: boolean; slump?: number; hidden?: boolean};
+type PersonP = {p: V3; ry: number; sweater: string; trim: string; hat?: string; scarf?: string; mood: Mood; talk?: number; nod?: number; spin?: number; headset?: boolean; slump?: number; hidden?: boolean; walk?: number};
 const SKIN = '#f6f2ea', INK = '#1d1b1a';
 function Person(o: PersonP) {
   if (o.hidden) return null;
   const lid = o.mood === 'bored' ? 0.55 : o.mood === 'sleep' ? 1 : 0;
   return (
     <group position={o.p} rotation={[0, o.ry, 0]}>
-      {/* legs + torso */}
+      {/* legs: seated, or swinging while walking */}
+      {o.walk !== undefined ? [-1, 1].map((s) => (
+        <group key={s} position={[s * 0.1, 0.52, 0]} rotation={[s * 0.55 * Math.sin(o.walk!), 0, 0]}>
+          <Cyl p={[0, -0.25, 0]} r={0.068} h={0.5} c="#2d3440" /><Ball p={[0, -0.5, 0.05]} r={0.075} c="#1d1b1a" s={[1, 0.6, 1.5]} />
+        </group>)) : <>
       <Cyl p={[-0.1, 0.48, 0.18]} r={0.07} h={0.42} c="#2d3440" rot={[Math.PI / 2, 0, 0]} />
       <Cyl p={[0.1, 0.48, 0.18]} r={0.07} h={0.42} c="#2d3440" rot={[Math.PI / 2, 0, 0]} />
       <Cyl p={[-0.1, 0.24, 0.38]} r={0.06} h={0.46} c="#2d3440" />
-      <Cyl p={[0.1, 0.24, 0.38]} r={0.06} h={0.46} c="#2d3440" />
+      <Cyl p={[0.1, 0.24, 0.38]} r={0.06} h={0.46} c="#2d3440" /></>}
       <group rotation={[(o.slump ?? 0) * 0.5, 0, 0]} position={[0, 0.5, 0]}>
         <mesh position={[0, 0.36, 0]} castShadow><capsuleGeometry args={[0.22, 0.34, 8, 24]} /><meshStandardMaterial color={o.sweater} roughness={0.9} /></mesh>
         <mesh position={[0, 0.34, 0.005]} castShadow scale={[1.01, 0.18, 1.01]}><capsuleGeometry args={[0.22, 0.34, 8, 24]} /><meshStandardMaterial color={o.trim} roughness={0.9} /></mesh>
         {o.scarf && <mesh position={[0, 0.66, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.15, 0.06, 12, 24]} /><meshStandardMaterial color={o.scarf} /></mesh>}
         {/* arms resting toward the table */}
         {[-1, 1].map((s) => (
-          <group key={s} position={[s * 0.24, 0.58, 0]} rotation={[-1.05, 0, s * 0.12]}>
+          <group key={s} position={[s * 0.24, 0.58, 0]} rotation={[o.walk !== undefined ? -s * 0.5 * Math.sin(o.walk) : -1.05, 0, s * 0.12]}>
             <Cyl p={[0, -0.22, 0]} r={0.055} h={0.44} c={o.sweater} />
             <Ball p={[0, -0.46, 0]} r={0.065} c={SKIN} />
           </group>
@@ -320,19 +422,23 @@ const SHOTS: [V3, V3, V3, V3][] = [
   /* 14 neighbours    */ [[0, 2.7, 5.4], [0, 1.1, 0], [0, 2.2, 4.2], [0, 1.15, 0]],
   /* 15 question      */ [[0, 2.2, 4.2], [0, 1.15, 0], [0, 2.1, 3.9], [0, 1.2, 0]],
 ];
+// next morning: low on the wet quay, the Norwegian walks toward the KAFFE door in the sun
+const MORNING_SHOT: [V3, V3, V3, V3] = [add(NV, [-1.6, 1.3, 7.5]), add(NV, [-3.4, 1.4, -2]), add(NV, [-2.1, 1.15, 5.6]), add(NV, [-3.5, 1.2, 0.5])];
 const PUNCH = [wt(5, 'twins'), wt(7, 'fifty'), wt(8, 'twenties'), wt(10, 'legs'), BS(11) + 0.05, wt(12, 'calm'), wt(13, 'lunch', 1), wt(14, 'support')];
 const hop = (t: number, t0: number, h = 0.14, d = 0.38) => (t > t0 && t < t0 + d ? h * Math.sin((Math.PI * (t - t0)) / d) : 0);
 const up = (p: V3, y: number): V3 => [p[0], p[1] + y, p[2]];
 function CameraRig({t}: {t: number}) {
   const {camera} = useThree();
   const i = beatAt(t), u = ease((t - BS(i)) / (BE(i) - BS(i)));
-  const [p0, l0, p1, l1] = SHOTS[i];
-  let p = lerp3(p0, p1, u), l = lerp3(l0, l1, u);
+  const morning = isMorning(t);
+  const [p0, l0, p1, l1] = morning ? MORNING_SHOT : SHOTS[i];
+  const um = morning ? ease((t - BS(13)) / (MORNING_END - BS(13))) : u;
+  let p = lerp3(p0, p1, um), l = lerp3(l0, l1, um);
   // punch-in on the punchlines: quick push toward what we look at, then ease back
-  const k = PUNCH.reduce((a, h) => { const x = t - h; return x < 0 || x > 0.9 ? a : Math.max(a, (1 - Math.exp(-x * 30)) * Math.exp(-x * 4)); }, 0) * (i === 0 ? 0 : 0.22);
+  const k = PUNCH.reduce((a, h) => { const x = t - h; return x < 0 || x > 0.9 ? a : Math.max(a, (1 - Math.exp(-x * 30)) * Math.exp(-x * 4)); }, 0) * (i === 0 || morning ? 0 : 0.22);
   p = lerp3(p, l, k);
   // handheld drift so no shot sits still
-  if (i > 0) p = [p[0] + 0.03 * Math.sin(t * 0.9) + 0.012 * Math.sin(t * 2.3), p[1] + 0.02 * Math.sin(t * 1.3 + 1), p[2]];
+  if (i > 0 && !morning) p = [p[0] + 0.03 * Math.sin(t * 0.9) + 0.012 * Math.sin(t * 2.3), p[1] + 0.02 * Math.sin(t * 1.3 + 1), p[2]];
   if (i === 11) { const k = Math.sin(t * 60) * 0.01; p = [p[0] + k, p[1], p[2]]; } // record-scratch shake
   camera.position.set(...p); camera.lookAt(...l); camera.updateProjectionMatrix();
   return null;
@@ -341,7 +447,12 @@ function CameraRig({t}: {t: number}) {
 // ---------- who is where, and what they do, at time t ----------
 export function World({t}: {t: number}) {
   const i = beatAt(t);
-  const inNyhavn = i === 0;
+  const morning = isMorning(t);
+  const inNyhavn = i === 0 || morning;
+  const mode: Weather = i < 13 ? 'rain' : 'sun';
+  const {scene, gl} = useThree();
+  const env = useMemo(() => { const pm = new THREE.PMREMGenerator(gl); const tx = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); return tx; }, [gl]);
+  scene.environment = inNyhavn ? env : null; (scene as any).environmentIntensity = mode === 'rain' ? 0.35 : 0.7;
   const danePos: V3 = [-0.95, 0, 0.15], swePos: V3 = [0.95, 0, 0.15], norSeat: V3 = [0, 0, -0.98];
   // talking mouths follow the narration while that person "speaks"
   const yap = (a: number, b: number) => (t > a && t < b ? 0.5 + 0.5 * Math.sin(t * 22) : 0);
@@ -367,22 +478,25 @@ export function World({t}: {t: number}) {
   const moodNor: Mood = i === 11 ? 'shock' : i === 13 ? (fro > 0.6 ? 'sleep' : 'bored') : i >= 14 ? 'smile' : 'bored';
   return (
     <>
-      <color attach="background" args={[inNyhavn ? '#9fd0ef' : '#e9e2d3']} />
-      {inNyhavn && <fog attach="fog" args={['#cfe6f2', 25, 70]} />}
-      <hemisphereLight args={['#fff6e8', '#6b5240', 1.25]} />
-      <directionalLight position={inNyhavn ? [NV[0] + 12, 20, NV[2] + 10] : [3, 6, 4]} target-position={inNyhavn ? NV : [0, 0, 0]} intensity={inNyhavn ? 2.6 : 1.5} color="#fff1d6" castShadow
+      <color attach="background" args={[inNyhavn ? (mode === 'rain' ? '#7f8c98' : '#8fcbf0') : '#e9e2d3']} />
+      {inNyhavn && <fog attach="fog" args={mode === 'rain' ? ['#87939e', 14, 55] : ['#d6ecf6', 30, 90]} />}
+      <hemisphereLight args={inNyhavn && mode === 'rain' ? ['#c3cfdb', '#3d3a36', 0.8] : ['#fff6e8', '#6b5240', 1.25]} />
+      <directionalLight position={inNyhavn ? (mode === 'rain' ? [NV[0] + 12, 20, NV[2] + 10] : [NV[0] - 9, 11, NV[2] - 26]) : [3, 6, 4]} target-position={inNyhavn ? NV : [0, 0, 0]} intensity={inNyhavn ? (mode === 'rain' ? 0.7 : 3.2) : 1.5} color={inNyhavn && mode === 'rain' ? '#c9d6e2' : '#fff1d6'} castShadow
         shadow-mapSize={[1024, 1024]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12} shadow-bias={-0.0005} />
       <CameraRig t={t} />
-      {inNyhavn ? <Nyhavn t={t} /> : (
+      {inNyhavn ? <>
+        <Nyhavn t={t} mode={mode} />
+        {morning && <Person p={add(NV, [-3.3, 0.2 + 0.03 * Math.abs(Math.sin(t * 9)), -3 + 4.2 * clamp((t - BS(13)) / (MORNING_END - BS(13)))])} ry={0} sweater="#00205b" trim="#ba0c2f" hat="#ba0c2f" scarf="#ffffff" mood="smile" walk={t * 9} />}
+      </> : (
         <group>
-          <Cafe t={t} />
+          <Cafe t={t} mode={mode} />
           <WallClock t={t} hour={hour} />
           <Chair p={[-1.0, 0, 0.15]} ry={Math.PI / 2 - 0.5} />
           <Chair p={[1.0, 0, 0.15]} ry={-Math.PI / 2 + 0.5} />
           <Chair p={[0, 0, -1.02]} ry={0} />
           <Person p={up(danePos, daneHop)} ry={Math.PI / 2 - 0.5} sweater="#c8102e" trim="#ffffff" mood={moodDane} talk={daneTalk} hidden={others13} />
           <Person p={up(swePos, sweHop)} ry={-Math.PI / 2 + 0.5} sweater="#006aa7" trim="#fecc00" hat="#fecc00" mood={moodSwe} talk={sweTalk} nod={nod} spin={spin} hidden={others13} />
-          <Person p={up(norP, norHop)} ry={i === 9 && wIn < 1 ? -Math.PI / 2 : 0} sweater="#00205b" trim="#ba0c2f" hat="#ba0c2f" scarf="#ffffff" mood={moodNor} talk={norTalk}
+          <Person p={up(norP, norHop)} walk={i === 9 && wIn < 1 ? t * 10 : undefined} ry={i === 9 && wIn < 1 ? -Math.PI / 2 : 0} sweater="#00205b" trim="#ba0c2f" hat="#ba0c2f" scarf="#ffffff" mood={moodNor} talk={norTalk}
             hidden={norHidden} headset={i >= 14} slump={i === 13 ? ease((fro - 0.5) * 2) : 0} />
           <Cup p={[-0.5, 0.77, 0.25]} /><Cup p={[0.5, 0.77, 0.25]} />{!norHidden && i !== 13 && <Cup p={[0.05, 0.77, -0.5]} />}
           <FlagPick p={[-0.62, 0.77, -0.05]} kind="dk" /><FlagPick p={[0.62, 0.77, -0.05]} kind="se" ry={Math.PI} />

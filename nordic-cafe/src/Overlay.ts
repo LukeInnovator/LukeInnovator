@@ -1,5 +1,5 @@
 // 2D layer drawn over the 3D render: captions, place tag + Scandinavia map, explainer cards, end card.
-import {B, BS, BE, CHUNKS, beatAt, clamp, ease, pop, wt} from './timeline';
+import {B, BS, BE, CHUNKS, beatAt, clamp, ease, pop, wt, MORNING_END, isMorning} from './timeline';
 import {nordicFlag} from './World';
 
 type C = CanvasRenderingContext2D;
@@ -179,6 +179,9 @@ export function drawOverlay(c: C, t: number) {
   c.clearRect(0, 0, 1080, 1920);
   const i = beatAt(t), u = t - BS(i);
   if (u < 0.08 && i > 0) { c.fillStyle = `rgba(255,255,255,${0.35 * (1 - u / 0.08)})`; c.fillRect(0, 0, 1080, 1920); }
+  const um = t - MORNING_END;
+  if (um >= 0 && um < 0.08) { c.fillStyle = `rgba(255,255,255,${0.35 * (1 - um / 0.08)})`; c.fillRect(0, 0, 1080, 1920); }
+  if (isMorning(t)) placeTag(c, 'NEXT MORNING ☀', 1040, 70, pop(t, BS(13) + 0.25));
   beatCards(c, t, i);
   captions(c, t, i);
 }

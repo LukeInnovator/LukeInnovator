@@ -33,3 +33,7 @@ for (let i = 0; i < WORDS.length; ) {
   CHUNKS.push({s: a.s, e: WORDS[j - 1].e + 0.12, text: txt}); i = j;
 }
 CHUNKS.forEach((c, i) => { if (CHUNKS[i + 1] && CHUNKS[i + 1].s < c.e) c.e = CHUNKS[i + 1].s; });
+
+// next-morning street shot: from the start of beat 13 until the Norwegian is in the café
+export const MORNING_END = wt(13, 'norwegian');
+export const isMorning = (t: number) => beatAt(t) === 13 && t < MORNING_END;
