@@ -171,7 +171,19 @@ function beatCards(c: C, t: number, i: number) {
     card(c, 540, 380, 900, 360, k, () => {
       text(c, 'Who is the', 0, -100, 60, INK, null); text(c, 'TRANSLATOR', 0, -10, 96, '#c8102e', null); text(c, 'in your family? 👇', 0, 85, 54, INK, null);
     });
-    const k2 = pop(t, BS(15) + 0.6); c.save(); c.translate(540, 1720); c.scale(k2, k2); rrect(c, -330, -50, 660, 100, 50, '#17171a'); text(c, 'follow @congrats_iknowthis', 0, 2, 40, '#fff', null); c.restore();
+  }
+  if (i === 16) { // end CTA: follow the channel
+    const k = pop(t, BS(16)), pulse = 1 + 0.04 * Math.sin((t - BS(16)) * 7);
+    c.fillStyle = `rgba(12,10,9,${0.45 * clamp((t - BS(16)) / 0.3)})`; c.fillRect(0, 0, 1080, 1920);
+    card(c, 540, 470, 940, 420, k, () => {
+      text(c, 'FOLLOW', 0, -120, 92, '#c8102e', null);
+      text(c, '@congrats_iknowthis', 0, -10, 70, INK, null);
+      text(c, 'for more Nordic chaos', 0, 80, 44, '#444', null);
+      (['dk', 'se', 'no'] as const).forEach((f, j) => flag(c, f, -150 + j * 110 - 35, 130, 70));
+    });
+    const k2 = pop(t, BS(16) + 0.35) * pulse; c.save(); c.translate(540, 1740); c.scale(k2, k2);
+    rrect(c, -300, -70, 600, 140, 70, '#c8102e'); text(c, '＋ FOLLOW', 0, 4, 64, '#fff', null); c.restore();
+    const k3 = pop(t, BS(16) + 0.6); c.save(); c.translate(540, 1300); c.scale(k3, k3); text(c, '💬 tell us your translator below', 0, 0, 42, '#fff', INK, 9); c.restore();
   }
 }
 

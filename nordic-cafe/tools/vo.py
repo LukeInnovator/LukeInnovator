@@ -42,6 +42,7 @@ BEATS = [
   [("Then the Dane invites them to", 'en-us'), ("frokost", 'da'), ("tomorrow. The Norwegian arrives at eight for breakfast. The Dane meant lunch.", 'en-us')],
   [("Three neighbours, one language family, and Norway doing customer support.", 'en-us')],
   [("Who is the translator in your family?", 'en-us')],
+  [("Follow congrats I know this, for more Nordic chaos.", 'en-us')],
 ]
 SR = 24000; out = [np.zeros(int(0.15 * SR), np.float32)]; t = 0.15; meta = []
 def trim(a, th=0.008):

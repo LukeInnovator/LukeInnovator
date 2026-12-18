@@ -1,5 +1,5 @@
 {
- "duration": 62.778,
+ "duration": 66.341,
  "beats": [
   {
    "start": 0.15,
@@ -246,6 +246,18 @@
     }
    ],
    "end": 62.178
+  },
+  {
+   "start": 62.49804166666666,
+   "pieces": [
+    {
+     "text": "Follow congrats I know this, for more Nordic chaos.",
+     "lang": "en-us",
+     "start": 62.498,
+     "end": 65.741
+    }
+   ],
+   "end": 65.741
   }
  ]
 }

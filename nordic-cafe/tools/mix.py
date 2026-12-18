@@ -72,7 +72,7 @@ put(register() * 0.35, BS[7] + 0.15)
 put(scratch() * 0.5, BS[11] - 0.05)
 for k in range(10): put(step() * 0.5, BS[9] + k * 0.13)
 for k in range(int((wt(13, 'dane', 1) - wt(13, 'breakfast')) / 0.25)): put(tick() * 0.6, wt(13, 'breakfast') + k * 0.25)
-put(ding() * 0.25, wt(13, 'dane', 1)); put(ding() * 0.3, BS[15] + 0.6)
+put(ding() * 0.25, wt(13, 'dane', 1)); put(ding() * 0.3, BS[16] + 0.35); put(pop() * 0.5, BS[16]); put(pop() * 0.4, BS[16] + 0.6)
 # extra SFX: punch-in thumps, boings on hops, espresso hiss, paper rustle, door bell, coin, riser into ALMOST, snore
 def thump(): n = int(0.35 * SR); t = np.arange(n) / SR; return np.sin(2 * np.pi * np.cumsum(np.linspace(110, 45, n)) / SR) * np.exp(-t / 0.12)
 def boing(): n = int(0.35 * SR); t = np.arange(n) / SR; f = 300 + 250 * np.sin(2 * np.pi * 6 * t) * np.exp(-t / 0.2) + 200 * t; return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.15)

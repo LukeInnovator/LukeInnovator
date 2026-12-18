@@ -135,12 +135,14 @@ function Boat({p, col, t, ph}: {p: V3; col: string; t: number; ph: number}) {
     </group>
   );
 }
+// z of the KAFFE door (centre of the sign house on the left quay), for the morning walk
+const DOOR_Z = (() => { let z = 26, k = 0; while (z > -40) { const w = 1.7 + ((k * 7) % 5) * 0.22; if (Math.abs(z - w / 2 - 2) < 1.2) return z - w / 2; z -= w + 0.02; k++; } return 2; })();
 function Nyhavn({t, mode}: {t: number; mode: Weather}) {
   const houses = useMemo(() => {
     const out: {x: number; z: number; w: number; h: number; col: string; face: 1 | -1; sign?: boolean}[] = [];
     [-1, 1].forEach((side) => { let z = 26; let k = side > 0 ? 3 : 0;
       while (z > -40) { const w = 1.7 + ((k * 7) % 5) * 0.22, h = 4.3 + ((k * 3) % 4) * 0.7;
-        out.push({x: side * 5, z: z - w / 2, w, h, col: HOUSE_COLS[k % HOUSE_COLS.length], face: (-side) as 1 | -1, sign: side < 0 && Math.abs(z - w / 2 - 2) < 1.2});
+        out.push({x: side * 6, z: z - w / 2, w, h, col: HOUSE_COLS[k % HOUSE_COLS.length], face: (-side) as 1 | -1, sign: side < 0 && Math.abs(z - w / 2 - 2) < 1.2});
         z -= w + 0.02; k++; } });
     return out;
   }, []);
@@ -150,11 +152,11 @@ function Nyhavn({t, mode}: {t: number; mode: Weather}) {
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, -5]} receiveShadow><planeGeometry args={[6.4, 80]} />
         <meshStandardMaterial color={rain ? '#22404c' : '#2f6f86'} roughness={rain ? 0.05 : 0.1} metalness={0.5} normalMap={ripple()} normalScale={new THREE.Vector2(0.35, 0.35)} /></mesh>
       {/* wet cobbled quays: dark and glossy in the rain, still shiny in the morning sun */}
-      {[-1, 1].map((s) => <mesh key={s} position={[s * 3.7, -0.05, -5]} receiveShadow castShadow={false}><boxGeometry args={[1.6, 0.5, 80]} />
+      {[-1, 1].map((s) => <mesh key={s} position={[s * 4.45, -0.05, -5]} receiveShadow castShadow={false}><boxGeometry args={[2.6, 0.5, 80]} />
         <meshStandardMaterial color={rain ? '#9a958c' : '#d6d0c4'} map={cobble()} roughness={rain ? 0.2 : 0.35} metalness={rain ? 0.4 : 0.2} /></mesh>)}
       {[[-3.4, 4], [-3.9, -1.5], [3.5, 7], [3.8, -6], [-3.6, -9], [3.4, 13], [-3.8, 11]].map(([x, z], i) => (
         <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.205, z]} scale={[1, 0.6 + hash(i) * 0.5, 1]}><circleGeometry args={[0.3 + hash(i + 9) * 0.2, 32]} />
-          <meshStandardMaterial color={rain ? '#5d5a55' : '#b9c3c8'} roughness={0.04} metalness={rain ? 0.6 : 0.3} transparent opacity={0.75} /></mesh>))}
+          <meshStandardMaterial color={rain ? '#5d5a55' : '#7f949e'} roughness={0.04} metalness={rain ? 0.6 : 0.3} transparent opacity={rain ? 0.75 : 0.5} /></mesh>))}
       {houses.map((h, i) => <House key={i} {...h} lit={rain} seed={i} />)}
       <XmasLights houses={houses} />
       <XmasTree p={[3.6, 0.2, -2.5]} s={1} />
@@ -266,11 +268,11 @@ function Cafe({t, mode}: {t: number; mode: Weather}) {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[9, 9]} /><meshStandardMaterial map={floor} roughness={0.7} /></mesh>
       {/* back wall with a big window onto Nyhavn */}
-      <mesh position={[0, 2, -2.4]} receiveShadow><boxGeometry args={[9, 4, 0.1]} /><meshStandardMaterial color="#efe6d4" map={plaster()} roughness={0.9} /></mesh>
+      <mesh position={[0, 2, -2.4]} receiveShadow><boxGeometry args={[9, 4, 0.1]} /><meshStandardMaterial color="#c9b08c" map={plaster()} roughness={0.9} /></mesh>
       <mesh position={[0.8, 1.75, -2.34]}><planeGeometry args={[2.8, 1.5]} /><meshBasicMaterial map={view} toneMapped={false} /></mesh>
       {[[0.8, 2.52, 3, 0.08], [0.8, 0.98, 3, 0.08], [-0.62, 1.75, 0.08, 1.6], [2.22, 1.75, 0.08, 1.6], [0.8, 1.75, 0.06, 1.5]].map(([x, y, w, h], i) => <Box key={i} p={[x, y, -2.32]} s={[w, h, 0.06]} c="#f7f3ea" cast={false} />)}
-      <Box p={[-4.4, 2, 0]} s={[0.1, 4, 9]} c="#d8cdb8" cast={false} />
-      <Box p={[4.4, 2, 0]} s={[0.1, 4, 9]} c="#d8cdb8" cast={false} />
+      <Box p={[-4.4, 2, 0]} s={[0.1, 4, 9]} c="#9c8366" cast={false} />
+      <Box p={[4.4, 2, 0]} s={[0.1, 4, 9]} c="#9c8366" cast={false} />
       {/* wainscot */}
       <Box p={[0, 0.45, -2.33]} s={[9, 0.9, 0.04]} c="#2e5a46" cast={false} />
       {/* counter with an espresso machine */}
@@ -284,9 +286,9 @@ function Cafe({t, mode}: {t: number; mode: Weather}) {
       {/* pendant lamp */}
       <Cyl p={[0, 3.2, 0]} r={0.01} h={1.2} c="#222" />
       <mesh position={[0, 2.55, 0]}><coneGeometry args={[0.35, 0.3, 32, 1, true]} /><meshStandardMaterial color="#e2b13c" side={THREE.DoubleSide} emissive="#e2b13c" emissiveIntensity={0.15} /></mesh>
-      <pointLight position={[0, 2.35, 0]} intensity={4 * lampOn} distance={6} color="#ffd9a0" />
+      <pointLight position={[0, 2.35, 0]} intensity={3.2 * lampOn} distance={5} color="#ffc98a" />
       {/* table */}
-      <Cyl p={[0, 0.74, 0]} r={0.85} h={0.05} c="#f3efe6" seg={48} />
+      <Cyl p={[0, 0.74, 0]} r={0.85} h={0.05} c="#6b4630" seg={48} />
       <Cyl p={[0, 0.37, 0]} r={0.06} h={0.72} c="#2a2a2a" />
       <Cyl p={[0, 0.02, 0]} r={0.35} h={0.04} c="#2a2a2a" />
     </group>
@@ -305,7 +307,7 @@ function Chair({p, ry}: {p: V3; ry: number}) {
 // ---------- a seated Scandinavian ----------
 type Mood = 'bored' | 'smile' | 'shock' | 'sleep';
 type PersonP = {p: V3; ry: number; sweater: string; trim: string; hat?: string; scarf?: string; mood: Mood; talk?: number; nod?: number; spin?: number; headset?: boolean; slump?: number; hidden?: boolean; walk?: number};
-const SKIN = '#f6f2ea', INK = '#1d1b1a';
+const SKIN = '#e6d3bd', INK = '#1d1b1a';
 function Person(o: PersonP) {
   if (o.hidden) return null;
   const lid = o.mood === 'bored' ? 0.55 : o.mood === 'sleep' ? 1 : 0;
@@ -333,7 +335,7 @@ function Person(o: PersonP) {
         ))}
         {/* head: nods around the neck, can spin */}
         <group position={[0, 0.72, 0]} rotation={[(o.nod ?? 0) + (o.slump ?? 0) * 0.9, o.spin ?? 0, 0]}>
-          <Ball p={[0, 0.3, 0]} r={0.3} c={SKIN} rough={0.5} />
+          <Ball p={[0, 0.3, 0]} r={0.3} c={SKIN} rough={0.85} />
           {[-1, 1].map((s) => (
             <group key={s} position={[s * 0.105, 0.34, 0.265]}>
               <Ball p={[0, 0, 0]} r={o.mood === 'shock' ? 0.06 : 0.048} c="#ffffff" />
@@ -386,16 +388,18 @@ function Cup({p}: {p: V3}) {
 }
 function Paper({t, k}: {t: number; k: number}) {
   const tex = useMemo(() => canvasTex(512, 680, (c) => {
-    c.fillStyle = '#fbf8f1'; c.fillRect(0, 0, 512, 680); c.strokeStyle = '#c9d6e3'; c.lineWidth = 3;
-    for (let y = 120; y < 660; y += 46) { c.beginPath(); c.moveTo(30, y); c.lineTo(482, y); c.stroke(); }
-    c.fillStyle = INK; c.font = font(44); c.fillText('ON PAPER', 40, 80);
+    c.fillStyle = '#e9dfc9'; c.fillRect(0, 0, 512, 680); c.strokeStyle = '#a9b8c8'; c.lineWidth = 3;
+    for (let y = 120; y < 660; y += 60) { c.beginPath(); c.moveTo(30, y); c.lineTo(482, y); c.stroke(); }
+    c.fillStyle = INK; c.font = font(46); c.fillText('ON PAPER', 40, 80);
+    c.font = font(34, 800); c.fillStyle = '#9e0c22'; c.fillText('DANISH', 40, 170); c.fillStyle = INK; c.font = font(36, 700); c.fillText('Jeg vil gerne', 40, 225); c.fillText('have en kaffe.', 40, 285);
+    c.font = font(34, 800); c.fillStyle = '#004f80'; c.fillText('SWEDISH', 40, 400); c.fillStyle = INK; c.font = font(36, 700); c.fillText('Jag vill gärna', 40, 455); c.fillText('ha en kaffe.', 40, 515);
   }), []);
   if (k <= 0) return null;
-  return <mesh position={[0, 0.771 + 0.4 * (1 - k), 0.25 + 1.2 * (1 - k)]} rotation={[-Math.PI / 2, 0, 0.08 * (1 - k)]} receiveShadow><planeGeometry args={[0.55, 0.73]} /><meshStandardMaterial map={tex} /></mesh>;
+  return <mesh position={[0, 0.771 + 0.4 * (1 - k), 0.25 + 1.2 * (1 - k)]} rotation={[-Math.PI / 2, 0, 0.08 * (1 - k)]} receiveShadow><planeGeometry args={[0.55, 0.73]} /><meshStandardMaterial map={tex} roughness={1} envMapIntensity={0} /></mesh>;
 }
 function Receipt({k}: {k: number}) {
   const tex = useMemo(() => canvasTex(360, 640, (c) => {
-    c.fillStyle = '#ffffff'; c.fillRect(0, 0, 360, 640); c.fillStyle = INK; c.textAlign = 'center';
+    c.fillStyle = '#ece4d3'; c.fillRect(0, 0, 360, 640); c.fillStyle = INK; c.textAlign = 'center';
     c.font = font(40); c.fillText('NYHAVN KAFFE', 180, 70); c.font = font(26, 600); c.fillText('Copenhagen', 180, 108);
     c.fillRect(30, 130, 300, 3); c.textAlign = 'left'; c.font = font(28, 600);
     [['2 x kaffe', ''], ['1 x kanelsnegl', '']].forEach(([a], i) => c.fillText(a, 34, 185 + i * 44));
@@ -404,7 +408,7 @@ function Receipt({k}: {k: number}) {
     c.fillStyle = INK; c.font = font(24, 600); c.fillText('tak for i dag!', 180, 590);
   }), []);
   if (k <= 0) return null;
-  return <mesh position={[0.15, 0.772 + 0.3 * (1 - k), 0.32 + 0.8 * (1 - k)]} rotation={[-Math.PI / 2, 0, -0.12]}><planeGeometry args={[0.32, 0.57]} /><meshStandardMaterial map={tex} /></mesh>;
+  return <mesh position={[0.15, 0.772 + 0.3 * (1 - k), 0.32 + 0.8 * (1 - k)]} rotation={[-Math.PI / 2, 0, -0.12]}><planeGeometry args={[0.32, 0.57]} /><meshStandardMaterial map={tex} roughness={1} envMapIntensity={0} /></mesh>;
 }
 function Breakfast({k}: {k: number}) {
   if (k <= 0) return null;
@@ -458,9 +462,10 @@ const SHOTS: [V3, V3, V3, V3][] = [
   /* 13 frokost       */ [[1.0, 1.9, 2.4], [-0.4, 1.3, -0.8], [0.6, 1.75, 2.1], [-0.4, 1.3, -0.8]],
   /* 14 neighbours    */ [[0, 2.7, 5.4], [0, 1.1, 0], [0, 2.2, 4.2], [0, 1.15, 0]],
   /* 15 question      */ [[0, 2.2, 4.2], [0, 1.15, 0], [0, 2.1, 3.9], [0, 1.2, 0]],
+  /* 16 follow (CTA)  */ [[0, 2.1, 3.9], [0, 1.2, 0], [0, 1.9, 3.3], [0, 1.25, 0]],
 ];
 // next morning: low on the wet quay, the Norwegian walks toward the KAFFE door in the sun
-const MORNING_SHOT: [V3, V3, V3, V3] = [add(NV, [-1.6, 1.3, 7.5]), add(NV, [-3.4, 1.4, -2]), add(NV, [-2.1, 1.15, 5.6]), add(NV, [-3.5, 1.2, 0.5])];
+const MORNING_SHOT: [V3, V3, V3, V3] = [add(NV, [-2.2, 1.45, 8.2]), add(NV, [-4.2, 1.2, -1.5]), add(NV, [-2.0, 1.35, 6.2]), add(NV, [-4.4, 1.0, DOOR_Z])];
 const PUNCH = [wt(5, 'twins'), wt(7, 'fifty'), wt(8, 'twenties'), wt(10, 'legs'), BS(11) + 0.05, wt(12, 'calm'), wt(13, 'lunch', 1), wt(14, 'support')];
 const hop = (t: number, t0: number, h = 0.14, d = 0.38) => (t > t0 && t < t0 + d ? h * Math.sin((Math.PI * (t - t0)) / d) : 0);
 const up = (p: V3, y: number): V3 => [p[0], p[1] + y, p[2]];
@@ -493,7 +498,7 @@ export function World({t}: {t: number}) {
   const mode: Weather = i < 13 ? 'rain' : 'sun';
   const {scene, gl} = useThree();
   const env = useMemo(() => { const pm = new THREE.PMREMGenerator(gl); const tx = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); return tx; }, [gl]);
-  scene.environment = env; (scene as any).environmentIntensity = !inNyhavn ? 0.25 : mode === 'rain' ? 0.35 : 0.7;
+  scene.environment = env; (scene as any).environmentIntensity = !inNyhavn ? 0.12 : mode === 'rain' ? 0.35 : 0.7;
   const danePos: V3 = [-0.95, 0, 0.15], swePos: V3 = [0.95, 0, 0.15], norSeat: V3 = [0, 0, -0.98];
   // talking mouths follow the narration while that person "speaks"
   const yap = (a: number, b: number) => (t > a && t < b ? 0.5 + 0.5 * Math.sin(t * 22) : 0);
@@ -514,20 +519,24 @@ export function World({t}: {t: number}) {
   const fro = i === 13 ? clamp((t - wt(13, 'norwegian')) / Math.max(0.5, wt(13, 'dane', 1) - wt(13, 'norwegian'))) : 0;
   const others13 = i === 13 && t > wt(13, 'norwegian') - 0.1 && t < wt(13, 'dane', 1);
   const hour = i === 13 ? 8 + 4 * ease((t - wt(13, 'breakfast')) / Math.max(0.6, wt(13, 'dane', 1) - wt(13, 'breakfast'))) : i < 13 ? 12.5 : 12.6;
-  const moodSwe: Mood = i === 6 || i === 3 || i === 4 || i === 5 || i === 15 ? 'smile' : i === 8 || (i === 12 && t > wt(12, 'dane')) ? 'shock' : 'bored';
-  const moodDane: Mood = i === 12 && t < wt(12, 'dane') ? 'shock' : i === 6 || i === 14 || i === 15 ? 'smile' : 'bored';
+  const moodSwe: Mood = i === 6 || i === 3 || i === 4 || i === 5 || i >= 15 ? 'smile' : i === 8 || (i === 12 && t > wt(12, 'dane')) ? 'shock' : 'bored';
+  const moodDane: Mood = i === 12 && t < wt(12, 'dane') ? 'shock' : i === 6 || i >= 14 ? 'smile' : 'bored';
   const moodNor: Mood = i === 11 ? 'shock' : i === 13 ? (fro > 0.6 ? 'sleep' : 'bored') : i >= 14 ? 'smile' : 'bored';
   return (
     <>
-      <color attach="background" args={[inNyhavn ? (mode === 'rain' ? '#7f8c98' : '#8fcbf0') : '#e9e2d3']} />
+      <color attach="background" args={[inNyhavn ? (mode === 'rain' ? '#7f8c98' : '#8fcbf0') : '#2a2019']} />
       {inNyhavn && <fog attach="fog" args={mode === 'rain' ? ['#87939e', 14, 55] : ['#d6ecf6', 30, 90]} />}
-      <hemisphereLight args={inNyhavn && mode === 'rain' ? ['#c3cfdb', '#3d3a36', 0.8] : ['#fff6e8', '#6b5240', 1.25]} />
-      <directionalLight position={inNyhavn ? (mode === 'rain' ? [NV[0] + 12, 20, NV[2] + 10] : [NV[0] - 9, 11, NV[2] - 26]) : [3, 6, 4]} target-position={inNyhavn ? NV : [0, 0, 0]} intensity={inNyhavn ? (mode === 'rain' ? 0.7 : 3.2) : 1.5} color={inNyhavn && mode === 'rain' ? '#c9d6e2' : '#fff1d6'} castShadow
+      <hemisphereLight args={inNyhavn ? (mode === 'rain' ? ['#c3cfdb', '#3d3a36', 0.8] : ['#fff6e8', '#6b5240', 1.25]) : ['#ffdcae', '#2e2019', 0.55]} />
+      <directionalLight position={inNyhavn ? (mode === 'rain' ? [NV[0] + 12, 20, NV[2] + 10] : [NV[0] - 9, 11, NV[2] - 26]) : [3, 6, 4]} target-position={inNyhavn ? NV : [0, 0, 0]} intensity={inNyhavn ? (mode === 'rain' ? 0.7 : 3.2) : 0.55} color={inNyhavn ? (mode === 'rain' ? '#c9d6e2' : '#fff1d6') : '#ffc68f'} castShadow
         shadow-mapSize={[2048, 2048]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12} shadow-bias={-0.0005} />
       <CameraRig t={t} />
       {inNyhavn ? <>
         <Nyhavn t={t} mode={mode} />
-        {morning && <Person p={add(NV, [-3.3, 0.2 + 0.03 * Math.abs(Math.sin(t * 9)), -3 + 4.2 * clamp((t - BS(13)) / (MORNING_END - BS(13)))])} ry={0} sweater="#00205b" trim="#ba0c2f" hat="#ba0c2f" scarf="#ffffff" mood="smile" walk={t * 9} />}
+        {morning && (() => { // along the quay, then a left turn into the café door
+          const m = clamp((t - BS(13)) / (MORNING_END - BS(13))), a = clamp(m / 0.68), b = clamp((m - 0.68) / 0.22), turn = clamp((m - 0.62) / 0.12);
+          const x = -3.85 - 0.75 * ease(b), z = -2.8 + (DOOR_Z + 2.8) * ease(a), hide = m > 0.9;
+          return <Person p={add(NV, [x, 0.2 + 0.03 * Math.abs(Math.sin(t * 9)), z])} ry={-turn * Math.PI / 2} sweater="#00205b" trim="#ba0c2f" hat="#ba0c2f" scarf="#ffffff" mood="smile" walk={t * 9} hidden={hide} />;
+        })()}
       </> : (
         <group>
           <Cafe t={t} mode={mode} />
