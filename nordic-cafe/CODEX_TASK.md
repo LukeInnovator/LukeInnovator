@@ -13,6 +13,7 @@ The animation is finished. **Do not change anything in `src/`.** Your job is onl
 3. run the build commands below.
 
 ## Setup
+If you already cloned it, run `git pull` first: the scenes and audio scripts changed.
 ```bash
 git clone -b claude/inspiring-volta-dokiqs https://github.com/lukeinnovator/lukeinnovator.git
 cd lukeinnovator/nordic-cafe
@@ -89,6 +90,10 @@ Trim leading silence so the sound starts on the first sample. Any file you skip 
 | `ding` | bright notification ding, cheerful | 1.0 s |
 | `snore` | cartoon snore, one breath | 1.2 s |
 | `ambience` | quiet Scandinavian café ambience, murmur, cups, no music, loopable | 20 s |
+| `rain` | steady rain on a cobbled harbour street, drops on water, no thunder, loopable | 15 s |
+| `birds` | morning birdsong after rain, a few sparrows, light dripping | 4 s |
+| `wetstep` | single footstep on a wet cobblestone street, light splash | 0.4 s |
+| `jingle` | single soft shake of Christmas sleigh bells | 0.4 s |
 
 ## 3. Rebuild audio and render
 ```bash
