@@ -149,7 +149,7 @@ function Cafe({t}: {t: number}) {
       {/* pendant lamp */}
       <Cyl p={[0, 3.2, 0]} r={0.01} h={1.2} c="#222" />
       <mesh position={[0, 2.55, 0]}><coneGeometry args={[0.35, 0.3, 32, 1, true]} /><meshStandardMaterial color="#e2b13c" side={THREE.DoubleSide} emissive="#e2b13c" emissiveIntensity={0.15} /></mesh>
-      <pointLight position={[0, 2.35, 0]} intensity={4 * lampOn} distance={6} color="#ffd9a0" castShadow shadow-mapSize={[1024, 1024]} />
+      <pointLight position={[0, 2.35, 0]} intensity={4 * lampOn} distance={6} color="#ffd9a0" />
       {/* table */}
       <Cyl p={[0, 0.74, 0]} r={0.85} h={0.05} c="#f3efe6" seg={48} />
       <Cyl p={[0, 0.37, 0]} r={0.06} h={0.72} c="#2a2a2a" />
@@ -360,7 +360,7 @@ export function World({t}: {t: number}) {
       {inNyhavn && <fog attach="fog" args={['#cfe6f2', 25, 70]} />}
       <hemisphereLight args={['#fff6e8', '#6b5240', 1.25]} />
       <directionalLight position={inNyhavn ? [NV[0] + 12, 20, NV[2] + 10] : [3, 6, 4]} target-position={inNyhavn ? NV : [0, 0, 0]} intensity={inNyhavn ? 2.6 : 1.5} color="#fff1d6" castShadow
-        shadow-mapSize={[2048, 2048]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12} shadow-bias={-0.0005} />
+        shadow-mapSize={[1024, 1024]} shadow-camera-left={-12} shadow-camera-right={12} shadow-camera-top={12} shadow-camera-bottom={-12} shadow-bias={-0.0005} />
       <CameraRig t={t} />
       {inNyhavn ? <Nyhavn t={t} /> : (
         <group>
