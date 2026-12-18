@@ -5,24 +5,25 @@ The video `nordic-cafe/` (Remotion + three.js, 1080×1920, about 62 s) needs:
 - native-sounding Danish, Swedish and Norwegian lines;
 - better sound effects.
 
-Use the ElevenLabs account that is signed in as **Samuel** in Chrome on this PC. Then rebuild the audio and re-render the video.
+Use the ElevenLabs account that is signed in as **Samuel** in Chrome on this PC. Then push the files: **Claude does the editing and rendering**, you only generate.
 
-The animation is finished. **Do not change anything in `src/`.** Your job is only to:
-1. make audio files;
-2. drop them into two folders;
-3. run the build commands below.
+The animation is finished. Your job is only to:
+1. generate audio files with ElevenLabs;
+2. save them into two folders with the exact names below;
+3. push them.
+
+**Do not change any code.**
 
 ## Setup
 If you already cloned it, run `git pull` first: the scenes and audio scripts changed.
 ```bash
 git clone -b claude/inspiring-volta-dokiqs https://github.com/lukeinnovator/lukeinnovator.git
 cd lukeinnovator/nordic-cafe
-npm install
-pip install kokoro-onnx soundfile numpy piper-tts
 ```
-You also need `ffmpeg` on the PATH.
+You need `ffmpeg` on the PATH, for converting to WAV. Nothing else needs installing.
 
-### ElevenLabs API key
+### ElevenLabs access
+If you are already connected to Samuel's ElevenLabs (MCP or dashboard), use that. Otherwise use an API key:
 - Samuel creates the key himself: elevenlabs.io → **MCP and API** (bottom left) → API keys.
 - Read it from an environment variable `ELEVENLABS_API_KEY`.
 - **Never** write the key into a file, a commit or the chat.
@@ -95,33 +96,17 @@ Trim leading silence so the sound starts on the first sample. Any file you skip 
 | `wetstep` | single footstep on a wet cobblestone street, light splash | 0.4 s |
 | `jingle` | single soft shake of Christmas sleigh bells | 0.4 s |
 
-## 3. Rebuild audio and render
-```bash
-python tools/vo.py <kokoro-dir> <piper-dir>   # prints "override public/voice/..." for every file it uses
-python tools/mix.py                            # prints "sfx override public/sfx/..." for every file it uses
-npx remotion render src/index.ts Nordic out/nordic.mp4 --concurrency=1 --crf=20
-```
+## 3. Hand the files over (no editing, no rendering)
 
-`vo.py` needs the two model folders it already uses. It falls back to them for any line without a file.
+Claude does all the editing, mixing and rendering. Your job ends when the files are pushed.
 
-**Kokoro folder** (`<kokoro-dir>`): `kokoro-v1.0.onnx` and `voices-v1.0.bin` from GitHub, release `thewh1teagle/kokoro-onnx` **model-files-v1.0**.
+1. Commit **only** `public/voice/*.wav` and `public/sfx/*.wav`.
+2. Push them to `claude/inspiring-volta-dokiqs`. If the push is rejected, run `git pull --no-rebase` and push again.
+3. Do not touch `src/`, `tools/`, `public/vo.wav`, `public/mix.wav` or `src/beats.json`.
+4. Do not render anything.
+5. Reply with:
+   - the list of files;
+   - which voice you used for each language (name and voice ID);
+   - the credits spent.
 
-**Piper folder** (`<piper-dir>`): from huggingface.co/rhasspy/piper-voices, each `.onnx` plus its `.onnx.json`:
-- `da_DK-talesyntese-medium`
-- `sv_SE-alma-medium`
-- `no_NO-talesyntese-medium`
-
-**Keep `--concurrency=1`.** More than one worker makes the 3D frames come out tiled and garbled.
-
-## 4. Mobile encode and deliver
-```bash
-ffmpeg -i out/nordic.mp4 -c:v libx264 -profile:v main -level 4.0 -crf 21 -preset slow -pix_fmt yuv420p -r 30 \
-  -c:a aac -b:a 160k -ar 44100 -ac 2 -movflags +faststart -tag:v avc1 nordic-cafe-mobile.mp4
-```
-
-Before delivering:
-- Watch it once on a phone.
-- Check that the Danish, Swedish and Norwegian lines sound native.
-- Check that no sound effect drowns out the voice. If one does, lower its gain in `tools/mix.py`: the number after `put(<name>() *`.
-
-Then commit `public/voice/`, `public/sfx/`, `public/vo.wav`, `public/mix.wav`, `src/beats.json` and `nordic-cafe-mobile.mp4`, and push to `claude/inspiring-volta-dokiqs`. **Never commit the API key.**
+Never commit or print the API key.
