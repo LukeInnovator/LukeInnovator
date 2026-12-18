@@ -1,0 +1,65 @@
+# Sound bed for the Nordic café short: café ambience, a soft plucked loop, and SFX on the beats. Synthesised with numpy.
+import json, re, numpy as np, soundfile as sf
+SR = 48000
+vo, vsr = sf.read('public/vo.wav'); vo = np.interp(np.arange(int(len(vo) * SR / vsr)) / SR, np.arange(len(vo)) / vsr, vo)
+D = json.load(open('src/beats.json')); DUR = D['duration'] + 0.4; N = int(DUR * SR); rng = np.random.default_rng(7)
+mix = np.zeros(N); mix[:len(vo)] += vo[:N]
+def W():  # word times, same weighting as timeline.ts
+  out = []
+  for bi, b in enumerate(D['beats']):
+    for p in b['pieces']:
+      ws = p['text'].split(); wt = [len(re.sub(r'[^\w]', '', w)) + 1.5 + (2.5 if re.search(r'[.,:?!]$', w) else 0) for w in ws]
+      s = p['start']
+      for w, x in zip(ws, wt): d = (p['end'] - p['start']) * x / sum(wt); out.append((bi, re.sub(r'[^\w]', '', w).lower(), s)); s += d
+  return out
+WORDS = W()
+def wt(bi, w, n=0):
+  h = [s for b, x, s in WORDS if b == bi and x == w]; return h[min(n, len(h) - 1)] if h else D['beats'][bi]['start']
+BS = [b['start'] for b in D['beats']]
+def put(sig, t, g=1.0):
+  i = int(t * SR); j = min(N, i + len(sig))
+  if i < N: mix[i:j] += g * sig[: j - i]
+def env(n, a=0.005, r=0.2): t = np.arange(n) / SR; return np.minimum(1, t / a) * np.exp(-t / r)
+def tone(f, d, r=0.2, kind='sine'):
+  n = int(d * SR); t = np.arange(n) / SR; ph = 2 * np.pi * np.cumsum(np.full(n, f) if np.isscalar(f) else f) / SR
+  s = np.sin(ph) if kind == 'sine' else np.sign(np.sin(ph)) * 0.5; return s * env(n, 0.004, r)
+def noise(d, lo=None, hi=None):
+  n = int(d * SR); x = rng.standard_normal(n); X = np.fft.rfft(x); fr = np.fft.rfftfreq(n, 1 / SR)
+  if lo: X[fr < lo] = 0
+  if hi: X[fr > hi] = 0
+  return np.fft.irfft(X, n) / 3
+pop = lambda: tone(np.linspace(500, 900, int(0.12 * SR)), 0.12, 0.05)
+whoosh = lambda: noise(0.4, 300, 4000) * np.sin(np.linspace(0, np.pi, int(0.4 * SR))) ** 2
+def clink(): return sum(tone(f, 0.6, 0.18) * a for f, a in [(2400, 0.5), (3150, 0.35), (4700, 0.2)])
+def ding(): return sum(tone(f, 1.2, 0.5) * a for f, a in [(1320, 0.6), (2640, 0.25)])
+def register(): return np.concatenate([noise(0.08, 1500, 6000) * env(int(0.08 * SR), 0.001, 0.03), tone(2093, 0.5, 0.25) * 0.8 + tone(2637, 0.5, 0.25) * 0.6])
+def scratch():
+  n = int(0.5 * SR); t = np.arange(n) / SR; f = 600 + 500 * np.sin(2 * np.pi * 9 * t); return noise(0.5, 400, 3000) * 0.6 + 0.4 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.3)
+def tick(): return noise(0.03, 2000, 8000) * env(int(0.03 * SR), 0.0005, 0.006) * 2
+def step(): return noise(0.09, 80, 900) * env(int(0.09 * SR), 0.001, 0.03) * 2
+# café ambience: low murmur + distant cups
+amb = noise(DUR, 120, 900) * 0.05; mix[:len(amb)] += amb[:N]
+for k in range(14): put(clink() * 0.12, 2.5 + k * 4.1 + rng.random())
+# soft plucked loop (C – Am – F – G), quiet under the voice, from the café shot on
+bpm = 96; eighth = 60 / bpm / 2; chords = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]]
+t = BS[1]; k = 0
+while t < DUR - 0.5:
+  ch = chords[(k // 8) % 4]; m = ch[k % 3] + (12 if k % 8 >= 6 else 0); f = 440 * 2 ** ((m - 69) / 12)
+  put((tone(f, 0.5, 0.18) + 0.3 * tone(2 * f, 0.5, 0.1)) * 0.05, t)
+  if k % 8 == 0: put(tone(440 * 2 ** ((ch[0] - 24 - 69) / 12), 1.4, 0.6) * 0.07, t)
+  t += eighth; k += 1
+# whoosh on every cut, pops on cards
+for i, s in enumerate(BS[1:], 1): put(whoosh() * 0.25, s - 0.15)
+for tt in [BS[0] + 0.3, BS[0] + 0.5, wt(1, 'language'), wt(1, 'family'), wt(1, 'family') + 0.12, wt(1, 'family') + 0.24, BS[3], wt(5, 'twins'), BS[6] + 0.2,
+           wt(6, 'smiling'), wt(7, 'fifty'), BS[8], BS[8] + 0.5, BS[8] + 1.4, BS[8] + 2.3, BS[9] + 0.2, BS[10] + 0.1, wt(10, 'written'), wt(10, 'spoken'),
+           wt(12, 'rolig'), wt(12, 'dane'), wt(13, 'frokost'), wt(13, 'eight'), BS[14] + 0.15, BS[14] + 0.4, BS[14] + 0.65, wt(14, 'norway'), BS[15], BS[15] + 0.6]:
+  put(pop() * 0.3, tt)
+put(clink() * 0.5, wt(5, 'twins') + 0.1)
+put(register() * 0.35, BS[7] + 0.15)
+put(scratch() * 0.5, BS[11] - 0.05)
+for k in range(10): put(step() * 0.5, BS[9] + k * 0.13)
+for k in range(int((wt(13, 'dane', 1) - wt(13, 'breakfast')) / 0.25)): put(tick() * 0.6, wt(13, 'breakfast') + k * 0.25)
+put(ding() * 0.25, wt(13, 'dane', 1)); put(ding() * 0.3, BS[15] + 0.6)
+# duck the bed under the voice a little, then normalise
+mix = mix / max(1e-6, np.abs(mix).max()) * 0.95
+sf.write('public/mix.wav', mix.astype(np.float32), SR); print('ok', round(DUR, 2))

@@ -1,0 +1,245 @@
+{
+ "duration": 60.871,
+ "beats": [
+  {
+   "start": 0.15,
+   "pieces": [
+    {
+     "text": "A Dane and a Swede walk into a caf\u00e9 in Copenhagen.",
+     "lang": "en-us",
+     "start": 0.15,
+     "end": 3.391
+    }
+   ],
+   "end": 3.391
+  },
+  {
+   "start": 3.7109166666666664,
+   "pieces": [
+    {
+     "text": "Same language family. No translator needed. Right?",
+     "lang": "en-us",
+     "start": 3.711,
+     "end": 6.919
+    }
+   ],
+   "end": 6.919
+  },
+  {
+   "start": 7.239458333333333,
+   "pieces": [
+    {
+     "text": "On paper, it is easy.",
+     "lang": "en-us",
+     "start": 7.239,
+     "end": 8.536
+    }
+   ],
+   "end": 8.536
+  },
+  {
+   "start": 8.856125,
+   "pieces": [
+    {
+     "text": "Danish:",
+     "lang": "en-us",
+     "start": 8.856,
+     "end": 9.452
+    },
+    {
+     "text": "Jeg vil gerne have en kaffe.",
+     "lang": "da",
+     "start": 9.672,
+     "end": 11.266
+    }
+   ],
+   "end": 11.266
+  },
+  {
+   "start": 11.586,
+   "pieces": [
+    {
+     "text": "Swedish:",
+     "lang": "en-us",
+     "start": 11.586,
+     "end": 12.273
+    },
+    {
+     "text": "Jag vill g\u00e4rna ha en kaffe.",
+     "lang": "sv",
+     "start": 12.493,
+     "end": 14.027
+    }
+   ],
+   "end": 14.027
+  },
+  {
+   "start": 14.3475,
+   "pieces": [
+    {
+     "text": "Basically twins.",
+     "lang": "en-us",
+     "start": 14.348,
+     "end": 15.46
+    }
+   ],
+   "end": 15.46
+  },
+  {
+   "start": 15.780166666666666,
+   "pieces": [
+    {
+     "text": "Then the Dane actually speaks, the consonants go soft, and the Swede is just smiling and nodding.",
+     "lang": "en-us",
+     "start": 15.78,
+     "end": 21.344
+    }
+   ],
+   "end": 21.344
+  },
+  {
+   "start": 21.664125,
+   "pieces": [
+    {
+     "text": "The bill arrives:",
+     "lang": "en-us",
+     "start": 21.664,
+     "end": 22.665
+    },
+    {
+     "text": "halvtreds kroner.",
+     "lang": "da",
+     "start": 22.885,
+     "end": 23.988
+    },
+    {
+     "text": "Fifty.",
+     "lang": "en-us",
+     "start": 24.208,
+     "end": 24.794
+    }
+   ],
+   "end": 24.794
+  },
+  {
+   "start": 25.114166666666662,
+   "pieces": [
+    {
+     "text": "Danish counts in twenties, because Scandinavia was not complicated enough.",
+     "lang": "en-us",
+     "start": 25.114,
+     "end": 29.623
+    }
+   ],
+   "end": 29.623
+  },
+  {
+   "start": 29.942541666666664,
+   "pieces": [
+    {
+     "text": "Then a Norwegian sits down.",
+     "lang": "en-us",
+     "start": 29.943,
+     "end": 31.599
+    }
+   ],
+   "end": 31.599
+  },
+  {
+   "start": 31.918666666666663,
+   "pieces": [
+    {
+     "text": "Written Norwegian looks close to Danish, spoken Norwegian sounds closer to Swedish, and suddenly he is subtitles with legs.",
+     "lang": "en-us",
+     "start": 31.919,
+     "end": 39.808
+    }
+   ],
+   "end": 39.808
+  },
+  {
+   "start": 40.128499999999995,
+   "pieces": [
+    {
+     "text": "Almost.",
+     "lang": "en-us",
+     "start": 40.128,
+     "end": 40.774
+    }
+   ],
+   "end": 40.774
+  },
+  {
+   "start": 41.09429166666666,
+   "pieces": [
+    {
+     "text": "The Swede calls it a",
+     "lang": "en-us",
+     "start": 41.094,
+     "end": 42.243
+    },
+    {
+     "text": "rolig",
+     "lang": "sv",
+     "start": 42.463,
+     "end": 42.992
+    },
+    {
+     "text": "lunch, meaning fun. The Dane hears a calm lunch.",
+     "lang": "en-us",
+     "start": 43.212,
+     "end": 46.148
+    }
+   ],
+   "end": 46.148
+  },
+  {
+   "start": 46.46841666666666,
+   "pieces": [
+    {
+     "text": "Then the Dane invites them to",
+     "lang": "en-us",
+     "start": 46.468,
+     "end": 47.893
+    },
+    {
+     "text": "frokost",
+     "lang": "da",
+     "start": 48.113,
+     "end": 48.767
+    },
+    {
+     "text": "tomorrow. The Norwegian arrives at eight for breakfast. The Dane meant lunch.",
+     "lang": "en-us",
+     "start": 48.987,
+     "end": 53.442
+    }
+   ],
+   "end": 53.442
+  },
+  {
+   "start": 53.762249999999995,
+   "pieces": [
+    {
+     "text": "Three neighbours, one language family, and Norway doing customer support.",
+     "lang": "en-us",
+     "start": 53.762,
+     "end": 58.028
+    }
+   ],
+   "end": 58.028
+  },
+  {
+   "start": 58.348375,
+   "pieces": [
+    {
+     "text": "Who is the translator in your family?",
+     "lang": "en-us",
+     "start": 58.348,
+     "end": 60.271
+    }
+   ],
+   "end": 60.271
+  }
+ ]
+}
