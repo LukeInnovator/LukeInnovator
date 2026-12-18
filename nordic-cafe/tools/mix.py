@@ -60,6 +60,20 @@ put(scratch() * 0.5, BS[11] - 0.05)
 for k in range(10): put(step() * 0.5, BS[9] + k * 0.13)
 for k in range(int((wt(13, 'dane', 1) - wt(13, 'breakfast')) / 0.25)): put(tick() * 0.6, wt(13, 'breakfast') + k * 0.25)
 put(ding() * 0.25, wt(13, 'dane', 1)); put(ding() * 0.3, BS[15] + 0.6)
+# extra SFX: punch-in thumps, boings on hops, espresso hiss, paper rustle, door bell, coin, riser into ALMOST, snore
+def thump(): n = int(0.35 * SR); t = np.arange(n) / SR; return np.sin(2 * np.pi * np.cumsum(np.linspace(110, 45, n)) / SR) * np.exp(-t / 0.12)
+def boing(): n = int(0.35 * SR); t = np.arange(n) / SR; f = 300 + 250 * np.sin(2 * np.pi * 6 * t) * np.exp(-t / 0.2) + 200 * t; return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.15)
+def hiss(d=1.2): n = int(d * SR); return noise(d, 3000, 9000) * np.minimum(1, np.arange(n) / (0.1 * SR)) * np.exp(-np.arange(n) / (0.7 * SR)) * 1.5
+def rustle(): return np.concatenate([noise(0.07, 1500, 7000) * env(int(0.07 * SR), 0.002, 0.03) * (1.5 + rng.random()) for _ in range(6)])
+def bell(): return sum(tone(f, 1.4, 0.45) * a for f, a in [(1568, 0.5), (2093, 0.35)]) + np.pad(sum(tone(f, 1.2, 0.4) * a for f, a in [(1319, 0.5), (1760, 0.3)]), (int(0.2 * SR), 0))[:int(1.4 * SR)]
+def coin(): return sum(tone(f, 0.5, 0.12) * a for f, a in [(3500, 0.5), (5200, 0.3), (6100, 0.2)])
+def riser(d=0.9): n = int(d * SR); t = np.arange(n) / SR; return noise(d, 400, 6000) * (t / d) ** 2 + 0.3 * np.sin(2 * np.pi * np.cumsum(np.linspace(200, 900, n)) / SR) * (t / d) ** 2
+def snore(): n = int(1.0 * SR); t = np.arange(n) / SR; return noise(1.0, 80, 600) * np.sin(np.pi * t) ** 2 * (0.6 + 0.4 * np.sin(2 * np.pi * 28 * t)) * 2
+for h in [wt(5, 'twins'), wt(7, 'fifty'), wt(8, 'twenties'), wt(10, 'legs'), BS[11] + 0.05, wt(12, 'calm'), wt(13, 'lunch'), wt(14, 'support')]: put(thump() * 0.45, h)
+for h in [wt(5, 'twins'), wt(12, 'fun'), wt(14, 'family'), wt(14, 'support')]: put(boing() * 0.18, h)
+put(hiss() * 0.18, BS[1] + 0.4); put(rustle() * 0.35, BS[2] + 0.05); put(bell() * 0.3, BS[9] - 0.1)
+put(coin() * 0.4, wt(7, 'fifty') + 0.05); put(riser() * 0.25, BS[11] - 0.9)
+put(snore() * 0.3, wt(13, 'breakfast') + 0.6)
 # duck the bed under the voice a little, then normalise
 mix = mix / max(1e-6, np.abs(mix).max()) * 0.95
 sf.write('public/mix.wav', mix.astype(np.float32), SR); print('ok', round(DUR, 2))

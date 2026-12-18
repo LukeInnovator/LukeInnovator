@@ -320,11 +320,19 @@ const SHOTS: [V3, V3, V3, V3][] = [
   /* 14 neighbours    */ [[0, 2.7, 5.4], [0, 1.1, 0], [0, 2.2, 4.2], [0, 1.15, 0]],
   /* 15 question      */ [[0, 2.2, 4.2], [0, 1.15, 0], [0, 2.1, 3.9], [0, 1.2, 0]],
 ];
+const PUNCH = [wt(5, 'twins'), wt(7, 'fifty'), wt(8, 'twenties'), wt(10, 'legs'), BS(11) + 0.05, wt(12, 'calm'), wt(13, 'lunch', 1), wt(14, 'support')];
+const hop = (t: number, t0: number, h = 0.14, d = 0.38) => (t > t0 && t < t0 + d ? h * Math.sin((Math.PI * (t - t0)) / d) : 0);
+const up = (p: V3, y: number): V3 => [p[0], p[1] + y, p[2]];
 function CameraRig({t}: {t: number}) {
   const {camera} = useThree();
   const i = beatAt(t), u = ease((t - BS(i)) / (BE(i) - BS(i)));
   const [p0, l0, p1, l1] = SHOTS[i];
   let p = lerp3(p0, p1, u), l = lerp3(l0, l1, u);
+  // punch-in on the punchlines: quick push toward what we look at, then ease back
+  const k = PUNCH.reduce((a, h) => { const x = t - h; return x < 0 || x > 0.9 ? a : Math.max(a, (1 - Math.exp(-x * 30)) * Math.exp(-x * 4)); }, 0) * (i === 0 ? 0 : 0.22);
+  p = lerp3(p, l, k);
+  // handheld drift so no shot sits still
+  if (i > 0) p = [p[0] + 0.03 * Math.sin(t * 0.9) + 0.012 * Math.sin(t * 2.3), p[1] + 0.02 * Math.sin(t * 1.3 + 1), p[2]];
   if (i === 11) { const k = Math.sin(t * 60) * 0.01; p = [p[0] + k, p[1], p[2]]; } // record-scratch shake
   camera.position.set(...p); camera.lookAt(...l); camera.updateProjectionMatrix();
   return null;
@@ -339,7 +347,10 @@ export function World({t}: {t: number}) {
   const yap = (a: number, b: number) => (t > a && t < b ? 0.5 + 0.5 * Math.sin(t * 22) : 0);
   const daneTalk = yap(BS(3), B[3].end) + yap(BS(6), wt(6, 'and')) + yap(B[7].pieces[1].start, B[7].pieces[1].end) + yap(B[13].pieces[0].start, B[13].pieces[1].end);
   const sweTalk = yap(BS(4), B[4].end) + yap(B[12].pieces[0].start, B[12].pieces[1].end);
-  const norTalk = yap(wt(14, 'and'), B[14].end);
+  const norTalk = yap(wt(14, 'and'), B[14].end) + yap(B[9].pieces[1].start, B[9].pieces[1].end);
+  const daneHop = hop(t, wt(5, 'twins')) + hop(t, wt(14, 'family')) + hop(t, BS(15) + 0.4, 0.1);
+  const sweHop = hop(t, wt(5, 'twins') + 0.06) + hop(t, wt(12, 'fun')) + hop(t, wt(14, 'family') + 0.08) + hop(t, BS(15) + 0.48, 0.1);
+  const norHop = hop(t, wt(14, 'family') + 0.16) + hop(t, wt(14, 'support'), 0.18) + hop(t, BS(15) + 0.56, 0.1);
   // swede nods through the soft consonants; head spins on the twenties
   const nod = t > wt(6, 'swede') && t < BE(6) ? 0.18 * Math.max(0, Math.sin((t - wt(6, 'swede')) * 7)) : 0;
   const spin = i === 8 ? ease((t - BS(8) - 0.4) / 2.2) * Math.PI * 4 : 0;
@@ -369,9 +380,9 @@ export function World({t}: {t: number}) {
           <Chair p={[-1.0, 0, 0.15]} ry={Math.PI / 2 - 0.5} />
           <Chair p={[1.0, 0, 0.15]} ry={-Math.PI / 2 + 0.5} />
           <Chair p={[0, 0, -1.02]} ry={0} />
-          <Person p={danePos} ry={Math.PI / 2 - 0.5} sweater="#c8102e" trim="#ffffff" mood={moodDane} talk={daneTalk} hidden={others13} />
-          <Person p={swePos} ry={-Math.PI / 2 + 0.5} sweater="#006aa7" trim="#fecc00" hat="#fecc00" mood={moodSwe} talk={sweTalk} nod={nod} spin={spin} hidden={others13} />
-          <Person p={norP} ry={i === 9 && wIn < 1 ? -Math.PI / 2 : 0} sweater="#00205b" trim="#ba0c2f" hat="#ba0c2f" scarf="#ffffff" mood={moodNor} talk={norTalk}
+          <Person p={up(danePos, daneHop)} ry={Math.PI / 2 - 0.5} sweater="#c8102e" trim="#ffffff" mood={moodDane} talk={daneTalk} hidden={others13} />
+          <Person p={up(swePos, sweHop)} ry={-Math.PI / 2 + 0.5} sweater="#006aa7" trim="#fecc00" hat="#fecc00" mood={moodSwe} talk={sweTalk} nod={nod} spin={spin} hidden={others13} />
+          <Person p={up(norP, norHop)} ry={i === 9 && wIn < 1 ? -Math.PI / 2 : 0} sweater="#00205b" trim="#ba0c2f" hat="#ba0c2f" scarf="#ffffff" mood={moodNor} talk={norTalk}
             hidden={norHidden} headset={i >= 14} slump={i === 13 ? ease((fro - 0.5) * 2) : 0} />
           <Cup p={[-0.5, 0.77, 0.25]} /><Cup p={[0.5, 0.77, 0.25]} />{!norHidden && i !== 13 && <Cup p={[0.05, 0.77, -0.5]} />}
           <FlagPick p={[-0.62, 0.77, -0.05]} kind="dk" /><FlagPick p={[0.62, 0.77, -0.05]} kind="se" ry={Math.PI} />
