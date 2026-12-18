@@ -7,4 +7,4 @@
 - `src/World.tsx`: Nyhavn, the café, the three characters, props, and one camera move per beat.
 - `src/Overlay.ts`: captions, Copenhagen tag + Scandinavia map, word-for-word card, halvtreds maths, rolig/frokost cards, end card.
 
-Render: `npm install`, then `npx remotion render src/index.ts Nordic out/nordic.mp4 --concurrency=1 --timeout=300000`.
+Render: `npm install`, then `npx remotion render src/index.ts Nordic out/nordic.mp4 --concurrency=1 --timeout=300000` (keep concurrency at 1: with 2+ workers the WebGL frame capture comes out tiled and garbled).
