@@ -8,7 +8,16 @@ from piper import PiperVoice
 M, P = sys.argv[1], sys.argv[2]; k = Kokoro(f'{M}/kokoro-v1.0.onnx', f'{M}/voices-v1.0.bin')
 NATIVE = {'da': 'da_DK-talesyntese-medium', 'sv': 'sv_SE-alma-medium', 'nb': 'no_NO-talesyntese-medium'}
 PV = {l: PiperVoice.load(f'{P}/{n}.onnx') for l, n in NATIVE.items()}
+# Recorded overrides: drop a WAV at public/voice/<key>.wav and it replaces that native piece (e.g. ElevenLabs takes).
+import os
+OVERRIDE = {"Jeg vil gerne have en kaffe.": 'da_kaffe', "Jag vill gärna ha en kaffe.": 'sv_kaffe', "halvtreds kroner.": 'da_halvtreds',
+            "Hei! Jeg vil gjerne ha en kaffe.": 'no_kaffe', "rolig": 'sv_rolig', "frokost": 'da_frokost'}
+def load24(f):
+  a, sr = sf.read(f, dtype='float32'); a = a.mean(1) if a.ndim > 1 else a; n = int(len(a) * 24000 / sr)
+  return np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a).astype(np.float32)
 def speak(txt, lang):
+  f = f'public/voice/{OVERRIDE.get(txt, "-")}.wav'
+  if os.path.exists(f): print('override', f); return load24(f), True
   if lang in PV:
     v = PV[lang]; a = np.concatenate([c.audio_float_array for c in v.synthesize(txt)]).astype(np.float32)
     sr = v.config.sample_rate; n = int(len(a) * 24000 / sr)

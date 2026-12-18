@@ -1,5 +1,5 @@
 # Sound bed for the Nordic café short: café ambience, a soft plucked loop, and SFX on the beats. Synthesised with numpy.
-import json, re, numpy as np, soundfile as sf
+import json, os, re, numpy as np, soundfile as sf
 SR = 48000
 vo, vsr = sf.read('public/vo.wav'); vo = np.interp(np.arange(int(len(vo) * SR / vsr)) / SR, np.arange(len(vo)) / vsr, vo)
 D = json.load(open('src/beats.json')); DUR = D['duration'] + 0.4; N = int(DUR * SR); rng = np.random.default_rng(7)
@@ -37,8 +37,21 @@ def scratch():
   n = int(0.5 * SR); t = np.arange(n) / SR; f = 600 + 500 * np.sin(2 * np.pi * 9 * t); return noise(0.5, 400, 3000) * 0.6 + 0.4 * np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.3)
 def tick(): return noise(0.03, 2000, 8000) * env(int(0.03 * SR), 0.0005, 0.006) * 2
 def step(): return noise(0.09, 80, 900) * env(int(0.09 * SR), 0.001, 0.03) * 2
+# Recorded overrides: public/sfx/<name>.wav replaces the synthesised sound of that name (e.g. ElevenLabs sound effects).
+def use_files(*names):
+  for n in names:
+    f = f'public/sfx/{n}.wav'
+    if os.path.exists(f):
+      a, sr = sf.read(f, dtype='float64'); a = a.mean(1) if a.ndim > 1 else a
+      a = np.interp(np.arange(int(len(a) * SR / sr)) / SR, np.arange(len(a)) / sr, a); a = a / max(1e-6, np.abs(a).max()) * 0.8
+      globals()[n] = (lambda a=a: a); print('sfx override', f)
+use_files('pop', 'whoosh', 'clink', 'ding', 'register', 'scratch', 'tick', 'step')
 # café ambience: low murmur + distant cups
-amb = noise(DUR, 120, 900) * 0.05; mix[:len(amb)] += amb[:N]
+amb = noise(DUR, 120, 900) * 0.05
+if os.path.exists('public/sfx/ambience.wav'):
+  x, r = sf.read('public/sfx/ambience.wav', dtype='float64'); x = x.mean(1) if x.ndim > 1 else x
+  x = np.interp(np.arange(int(len(x) * SR / r)) / SR, np.arange(len(x)) / r, x); amb = np.resize(x / max(1e-6, np.abs(x).max()) * 0.08, N)
+mix[:len(amb)] += amb[:N]
 for k in range(14): put(clink() * 0.12, 2.5 + k * 4.1 + rng.random())
 # soft plucked loop (C – Am – F – G), quiet under the voice, from the café shot on
 bpm = 96; eighth = 60 / bpm / 2; chords = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]]
@@ -69,6 +82,7 @@ def bell(): return sum(tone(f, 1.4, 0.45) * a for f, a in [(1568, 0.5), (2093, 0
 def coin(): return sum(tone(f, 0.5, 0.12) * a for f, a in [(3500, 0.5), (5200, 0.3), (6100, 0.2)])
 def riser(d=0.9): n = int(d * SR); t = np.arange(n) / SR; return noise(d, 400, 6000) * (t / d) ** 2 + 0.3 * np.sin(2 * np.pi * np.cumsum(np.linspace(200, 900, n)) / SR) * (t / d) ** 2
 def snore(): n = int(1.0 * SR); t = np.arange(n) / SR; return noise(1.0, 80, 600) * np.sin(np.pi * t) ** 2 * (0.6 + 0.4 * np.sin(2 * np.pi * 28 * t)) * 2
+use_files('thump', 'boing', 'hiss', 'rustle', 'bell', 'coin', 'riser', 'snore', 'ambience')
 for h in [wt(5, 'twins'), wt(7, 'fifty'), wt(8, 'twenties'), wt(10, 'legs'), BS[11] + 0.05, wt(12, 'calm'), wt(13, 'lunch'), wt(14, 'support')]: put(thump() * 0.45, h)
 for h in [wt(5, 'twins'), wt(12, 'fun'), wt(14, 'family'), wt(14, 'support')]: put(boing() * 0.18, h)
 put(hiss() * 0.18, BS[1] + 0.4); put(rustle() * 0.35, BS[2] + 0.05); put(bell() * 0.3, BS[9] - 0.1)
