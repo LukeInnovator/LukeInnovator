@@ -70,10 +70,10 @@ const Box: React.FC<{p: V3; s: V3; c: string; r?: V3; cast?: boolean; e?: number
     <meshStandardMaterial color={c} roughness={0.8} emissive={c} emissiveIntensity={e} />
   </mesh>
 );
-const Cyl: React.FC<{p: V3; r: number; r2?: number; h: number; c: string; rot?: V3; seg?: number}> = ({p, r, r2, h, c, rot = [0, 0, 0], seg = 32}) => (
+const Cyl: React.FC<{p: V3; r: number; r2?: number; h: number; c: string; rot?: V3; seg?: number; rough?: number}> = ({p, r, r2, h, c, rot = [0, 0, 0], seg = 32, rough = 0.6}) => (
   <mesh position={p} rotation={rot} castShadow receiveShadow>
     <cylinderGeometry args={[r, r2 ?? r, h, seg]} />
-    <meshStandardMaterial color={c} roughness={0.6} />
+    <meshStandardMaterial color={c} roughness={rough} />
   </mesh>
 );
 const Ball: React.FC<{p: V3; r: number; c: string; s?: V3; rough?: number}> = ({p, r, c, s = [1, 1, 1], rough = 0.55}) => (
@@ -306,7 +306,8 @@ function Chair({p, ry}: {p: V3; ry: number}) {
 
 // ---------- a seated Scandinavian ----------
 type Mood = 'bored' | 'smile' | 'shock' | 'sleep';
-type PersonP = {p: V3; ry: number; sweater: string; trim: string; hat?: string; scarf?: string; mood: Mood; talk?: number; nod?: number; spin?: number; headset?: boolean; slump?: number; hidden?: boolean; walk?: number};
+type PersonP = {p: V3; ry: number; sweater: string; trim: string; hat?: string; scarf?: string; mood: Mood; talk?: number; nod?: number; spin?: number; headset?: boolean; slump?: number; hidden?: boolean; walk?: number; fit?: Fit; pants?: string; shoe?: string};
+type Fit = 'puffer' | 'bomber' | 'knit';
 const SKIN = '#e6d3bd', INK = '#1d1b1a';
 function Person(o: PersonP) {
   if (o.hidden) return null;
@@ -316,21 +317,22 @@ function Person(o: PersonP) {
       {/* legs: seated, or swinging while walking */}
       {o.walk !== undefined ? [-1, 1].map((s) => (
         <group key={s} position={[s * 0.1, 0.52, 0]} rotation={[s * 0.55 * Math.sin(o.walk!), 0, 0]}>
-          <Cyl p={[0, -0.25, 0]} r={0.068} h={0.5} c="#2d3440" /><Ball p={[0, -0.5, 0.05]} r={0.075} c="#1d1b1a" s={[1, 0.6, 1.5]} />
+          <Cyl p={[0, -0.25, 0]} r={0.068} h={0.5} c={o.pants ?? '#2d3440'} /><Sneaker p={[0, -0.5, 0.05]} c={o.shoe ?? '#f2efe8'} />
         </group>)) : <>
-      <Cyl p={[-0.1, 0.48, 0.18]} r={0.07} h={0.42} c="#2d3440" rot={[Math.PI / 2, 0, 0]} />
-      <Cyl p={[0.1, 0.48, 0.18]} r={0.07} h={0.42} c="#2d3440" rot={[Math.PI / 2, 0, 0]} />
-      <Cyl p={[-0.1, 0.24, 0.38]} r={0.06} h={0.46} c="#2d3440" />
-      <Cyl p={[0.1, 0.24, 0.38]} r={0.06} h={0.46} c="#2d3440" /></>}
+      {[-0.1, 0.1].map((x) => <group key={x}>
+        <Cyl p={[x, 0.48, 0.18]} r={0.072} h={0.42} c={o.pants ?? '#2d3440'} rot={[Math.PI / 2, 0, 0]} />
+        <Cyl p={[x, 0.27, 0.38]} r={0.064} h={0.42} c={o.pants ?? '#2d3440'} />
+        <Sneaker p={[x, 0.045, 0.42]} c={o.shoe ?? '#f2efe8'} />
+      </group>)}</>}
       <group rotation={[(o.slump ?? 0) * 0.5, 0, 0]} position={[0, 0.5, 0]}>
-        <mesh position={[0, 0.36, 0]} castShadow><capsuleGeometry args={[0.22, 0.34, 8, 24]} /><meshStandardMaterial color={o.sweater} roughness={0.9} /></mesh>
-        <mesh position={[0, 0.34, 0.005]} castShadow scale={[1.01, 0.18, 1.01]}><capsuleGeometry args={[0.22, 0.34, 8, 24]} /><meshStandardMaterial color={o.trim} roughness={0.9} /></mesh>
-        {o.scarf && <mesh position={[0, 0.66, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.15, 0.06, 12, 24]} /><meshStandardMaterial color={o.scarf} /></mesh>}
+        <Outfit fit={o.fit ?? 'knit'} c={o.sweater} trim={o.trim} scarf={o.scarf} />
         {/* arms resting toward the table */}
         {[-1, 1].map((s) => (
           <group key={s} position={[s * 0.24, 0.58, 0]} rotation={[o.walk !== undefined ? -s * 0.5 * Math.sin(o.walk) : -1.05, 0, s * 0.12]}>
-            <Cyl p={[0, -0.22, 0]} r={0.055} h={0.44} c={o.sweater} />
-            <Ball p={[0, -0.46, 0]} r={0.065} c={SKIN} />
+            <Cyl p={[0, -0.2, 0]} r={o.fit === 'puffer' ? 0.075 : 0.062} r2={o.fit === 'puffer' ? 0.068 : 0.056} h={0.42} c={o.sweater} rough={o.fit === 'puffer' ? 0.35 : o.fit === 'bomber' ? 0.3 : 0.95} />
+            {o.fit === 'puffer' && [-0.08, -0.22].map((y) => <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.072, 0.014, 8, 20]} /><meshStandardMaterial color={o.sweater} roughness={0.35} /></mesh>)}
+            <Cyl p={[0, -0.41, 0]} r={0.06} h={0.05} c={o.fit === 'knit' ? '#f4f1ea' : o.fit === 'bomber' ? o.trim : '#1d1b1a'} />
+            <Ball p={[0, -0.47, 0]} r={0.062} c={SKIN} />
           </group>
         ))}
         {/* head: nods around the neck, can spin */}
@@ -363,6 +365,46 @@ function Person(o: PersonP) {
       </group>
     </group>
   );
+}
+
+// ---------- streetwear: glossy quilted puffer, satin bomber, chunky Nordic knit; chunky sneakers ----------
+function Sneaker({p, c}: {p: V3; c: string}) {
+  return (
+    <group position={p}>
+      <Ball p={[0, 0.02, 0.03]} r={0.08} c={c} s={[1, 0.62, 1.65]} rough={0.5} />
+      <Box p={[0, -0.025, 0.03]} s={[0.15, 0.035, 0.26]} c="#ffffff" />
+      <Box p={[0, 0.035, 0.1]} s={[0.012, 0.02, 0.08]} c={INK} />
+    </group>
+  );
+}
+function Outfit({fit, c, trim, scarf}: {fit: Fit; c: string; trim: string; scarf?: string}) {
+  const body = (r: number, rough: number, metal = 0) => <mesh position={[0, 0.36, 0]} castShadow><capsuleGeometry args={[r, 0.34, 8, 24]} /><meshStandardMaterial color={c} roughness={rough} metalness={metal} /></mesh>;
+  if (fit === 'puffer') return (<>
+    {body(0.24, 0.32, 0.05)}
+    {[0.16, 0.28, 0.4, 0.52].map((y) => <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 1, 0.7]}><torusGeometry args={[0.238, 0.03, 10, 40]} /><meshStandardMaterial color={c} roughness={0.32} /></mesh>)}
+    <Cyl p={[0, 0.67, 0]} r={0.17} r2={0.2} h={0.13} c={c} rough={0.32} />
+    <Box p={[0, 0.38, 0.238]} s={[0.014, 0.5, 0.012]} c="#e6e6e6" />
+    <mesh position={[0, 0.62, 0.11]} rotation={[1.15, 0, 0]}><torusGeometry args={[0.11, 0.011, 8, 32]} /><meshStandardMaterial color="#d9ad3c" metalness={0.9} roughness={0.25} /></mesh>
+    <Ball p={[0, 0.52, 0.2]} r={0.025} c="#d9ad3c" />
+    <Box p={[-0.12, 0.47, 0.215]} s={[0.07, 0.05, 0.01]} c={trim} r={[0, -0.4, 0]} />
+  </>);
+  if (fit === 'bomber') return (<>
+    {body(0.23, 0.28, 0.15)}
+    <mesh position={[0, 0.14, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.215, 0.035, 10, 40]} /><meshStandardMaterial color={trim} roughness={0.9} /></mesh>
+    <mesh position={[0, 0.66, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.14, 0.04, 10, 32]} /><meshStandardMaterial color={trim} roughness={0.9} /></mesh>
+    <Cyl p={[0, 0.66, 0.02]} r={0.12} h={0.06} c="#f4f1ea" />
+    <Box p={[0, 0.4, 0.228]} s={[0.012, 0.46, 0.01]} c="#c9c9c9" />
+    <mesh position={[0.11, 0.5, 0.205]} rotation={[0, 0.45, 0]}><circleGeometry args={[0.045, 24]} /><meshStandardMaterial color={trim} /></mesh>
+    {[-1, 1].map((s) => <Box key={s} p={[s * 0.16, 0.3, 0.17]} s={[0.012, 0.12, 0.01]} c="#0d2b45" r={[0, s * 0.6, 0]} />)}
+  </>);
+  return (<>{/* chunky Nordic knit with a white yoke and a red pattern band */}
+    {body(0.235, 0.97)}
+    <mesh position={[0, 0.56, 0]} scale={[1, 0.55, 1]}><sphereGeometry args={[0.25, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshStandardMaterial color="#f4f1ea" roughness={0.97} /></mesh>
+    {Array.from({length: 14}, (_, k) => { const a = (k / 14) * Math.PI * 2; return <Ball key={k} p={[0.245 * Math.sin(a), 0.5, 0.245 * Math.cos(a)]} r={0.022} c={trim} rough={0.95} />; })}
+    {Array.from({length: 12}, (_, k) => { const a = (k / 12) * Math.PI * 2; return <Ball key={k} p={[0.2 * Math.sin(a), 0.63, 0.2 * Math.cos(a)]} r={0.016} c={c} rough={0.95} />; })}
+    <mesh position={[0, 0.2, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.235, 0.025, 8, 40]} /><meshStandardMaterial color="#f4f1ea" roughness={0.97} /></mesh>
+    {scarf && <mesh position={[0, 0.69, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.15, 0.06, 12, 24]} /><meshStandardMaterial color={scarf} roughness={0.97} /></mesh>}
+  </>);
 }
 
 // ---------- props on the table ----------
@@ -535,7 +577,7 @@ export function World({t}: {t: number}) {
         {morning && (() => { // along the quay, then a left turn into the café door
           const m = clamp((t - BS(13)) / (MORNING_END - BS(13))), a = clamp(m / 0.68), b = clamp((m - 0.68) / 0.22), turn = clamp((m - 0.62) / 0.12);
           const x = -3.85 - 0.75 * ease(b), z = -2.8 + (DOOR_Z + 2.8) * ease(a), hide = m > 0.9;
-          return <Person p={add(NV, [x, 0.2 + 0.03 * Math.abs(Math.sin(t * 9)), z])} ry={-turn * Math.PI / 2} sweater="#00205b" trim="#ba0c2f" hat="#ba0c2f" scarf="#ffffff" mood="smile" walk={t * 9} hidden={hide} />;
+          return <Person p={add(NV, [x, 0.2 + 0.03 * Math.abs(Math.sin(t * 9)), z])} ry={-turn * Math.PI / 2} sweater="#00205b" trim="#ba0c2f" hat="#ba0c2f" scarf="#ba0c2f" fit="knit" pants="#c2a77c" shoe="#3a2a1e" mood="smile" walk={t * 9} hidden={hide} />;
         })()}
       </> : (
         <group>
@@ -544,9 +586,9 @@ export function World({t}: {t: number}) {
           <Chair p={[-1.0, 0, 0.15]} ry={Math.PI / 2 - 0.5} />
           <Chair p={[1.0, 0, 0.15]} ry={-Math.PI / 2 + 0.5} />
           <Chair p={[0, 0, -1.02]} ry={0} />
-          <Person p={up(danePos, daneHop)} ry={Math.PI / 2 - 0.5} sweater="#c8102e" trim="#ffffff" mood={moodDane} talk={daneTalk} hidden={others13} />
-          <Person p={up(swePos, sweHop)} ry={-Math.PI / 2 + 0.5} sweater="#006aa7" trim="#fecc00" hat="#fecc00" mood={moodSwe} talk={sweTalk} nod={nod} spin={spin} hidden={others13} />
-          <Person p={up(norP, norHop)} walk={i === 9 && wIn < 1 ? t * 10 : undefined} ry={i === 9 && wIn < 1 ? -Math.PI / 2 : 0} sweater="#00205b" trim="#ba0c2f" hat="#ba0c2f" scarf="#ffffff" mood={moodNor} talk={norTalk}
+          <Person p={up(danePos, daneHop)} ry={Math.PI / 2 - 0.5} sweater="#c8102e" trim="#ffffff" fit="puffer" pants="#1f1f22" shoe="#f4f1ea" mood={moodDane} talk={daneTalk} hidden={others13} />
+          <Person p={up(swePos, sweHop)} ry={-Math.PI / 2 + 0.5} sweater="#0b5e9e" trim="#fecc00" hat="#fecc00" fit="bomber" pants="#8ea3c0" shoe="#fecc00" mood={moodSwe} talk={sweTalk} nod={nod} spin={spin} hidden={others13} />
+          <Person p={up(norP, norHop)} walk={i === 9 && wIn < 1 ? t * 10 : undefined} ry={i === 9 && wIn < 1 ? -Math.PI / 2 : 0} sweater="#00205b" trim="#ba0c2f" hat="#ba0c2f" scarf="#ba0c2f" fit="knit" pants="#c2a77c" shoe="#3a2a1e" mood={moodNor} talk={norTalk}
             hidden={norHidden} headset={i >= 14} slump={i === 13 ? ease((fro - 0.5) * 2) : 0} />
           <Cup p={[-0.5, 0.77, 0.25]} /><Cup p={[0.5, 0.77, 0.25]} />{!norHidden && i !== 13 && <Cup p={[0.05, 0.77, -0.5]} />}
           <FlagPick p={[-0.62, 0.77, -0.05]} kind="dk" /><FlagPick p={[0.62, 0.77, -0.05]} kind="se" ry={Math.PI} />
